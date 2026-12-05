@@ -6,6 +6,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-05
+
+Rediseño: el hub es una página larga que se construye mientras bajas, como un flujo de n8n.
+
+### Añadido
+- **Seis escenas**, una por nodo: el inicio, Moss Nexus (más grande y con el acento de n8n), Moss, Moss Taste, el portafolio y el cierre, unidas por una **línea conectora** que se llena con el scroll.
+- **El swarm**: cinco cursores con nombre de nodo de n8n (Webhook, AI Agent, Code, HTTP Request y Set; tres en celular) construyen cada escena cuando entra en pantalla, con cajas de medidas, tecleo y fundido. Entre escenas esperan quietos a un lado; al terminar se agrupan y se desvanecen.
+- **HUD** abajo, en lenguaje de n8n: «Ejecutando · Moss Nexus (2 de 6)» y, al final, «Flujo completado · 6/6 nodos», con «Mostrar todo» y «Repetir».
+- **Atajos y memoria**: Esc construye todo lo que falta, y al recargar en la misma pestaña lo ya construido aparece completo.
+- Cierre con «Flujo completado ✓», el correo como texto seleccionable con un botón para copiarlo, y GitHub y LinkedIn.
+
+### Cambiado
+- Inicio: «Sergio Velandia.», con el rol «Automatización con n8n · Full-Stack · Análisis de datos con Power BI» y la frase «Automatizo lo que hoy se hace a mano y convierto los datos en tableros».
+- Título y descripción de la página con el rol nuevo. La tarjeta para compartir no cambia.
+- Las tarjetas ya no muestran versiones ni cifras: se desactualizaban.
+- Vistas previas a 1200×630, con una versión de 600 para celular.
+
+### Eliminado
+- El flujo dirigido por scroll de la 0.3.0: GSAP y ScrollTrigger, los dos SVG del grafo y los scripts `grafo` y `datos`. El hub ya no usa librerías.
+- «Busco contrato de aprendizaje en Bogotá» y la línea sobre los estudios.
+
 ## [0.3.0] - 2026-11-19
 
 Rediseño: el hub es un flujo de n8n que se ejecuta con el scroll.
@@ -46,7 +67,8 @@ Rediseño: el hub es un flujo de n8n que se ejecuta con el scroll.
 - Página 404 propia con salida al inicio y a los cuatro proyectos.
 - Tarjeta para compartir, favicon, `sitemap.xml` y el sitemap del hub en `robots.txt`.
 
-[Sin publicar]: https://github.com/Sergio-Velandia/Sergio-Velandia.github.io/compare/v0.3.0...HEAD
+[Sin publicar]: https://github.com/Sergio-Velandia/Sergio-Velandia.github.io/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Sergio-Velandia/Sergio-Velandia.github.io/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Sergio-Velandia/Sergio-Velandia.github.io/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Sergio-Velandia/Sergio-Velandia.github.io/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sergio-Velandia/Sergio-Velandia.github.io/releases/tag/v0.1.0

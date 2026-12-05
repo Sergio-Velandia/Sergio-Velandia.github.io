@@ -14,15 +14,15 @@ reparte hacia mis cuatro proyectos. No tiene backend, ni cuentas, ni formulario.
 
 ## Cómo está hecho
 
-La portada es un flujo de n8n que se ejecuta mientras haces scroll: un disparador, Moss Nexus como
-nodo principal, un Switch hacia los otros tres proyectos, un Merge y el contacto. A la derecha, el
-panel de salida de cada nodo.
+La portada es una página larga que se construye mientras bajas, y se lee como un flujo de n8n: cada
+parte es un nodo y una línea conectora los une. Unos cursores con nombre de nodo de n8n (Webhook,
+AI Agent, Code, HTTP Request y Set) construyen cada escena delante del visitante: el inicio, Moss
+Nexus, Moss, Moss Taste, el portafolio y el cierre.
 
-HTML, CSS y JavaScript planos, sin build ni framework. GitHub Pages publica la rama tal cual: un
-paso de compilación obligaría a cambiar el origen de Pages a mano y pondría en riesgo la raíz del
-dominio, de la que cuelgan los cuatro proyectos. El movimiento usa GSAP y ScrollTrigger, alojados en
-el repo. Sin JavaScript o con `prefers-reduced-motion`, la página se lee entera con el flujo ya
-ejecutado.
+HTML, CSS y JavaScript planos, sin build, sin framework y sin librerías. GitHub Pages publica la rama
+tal cual: un paso de compilación obligaría a cambiar el origen de Pages a mano y pondría en riesgo la
+raíz del dominio, de la que cuelgan los cuatro proyectos. Sin JavaScript o con
+`prefers-reduced-motion`, la página se ve entera, ya construida y con la línea llena.
 
 Para verlo en local hay que servir la carpeta con cualquier servidor estático, por ejemplo
 `npx serve`. Abierto directamente, `index.html` no carga el CSS ni las fuentes, porque usa rutas
@@ -43,32 +43,48 @@ Es el **repo de usuario**: sirve la raíz del dominio y es donde vive el `CNAME`
 - `robots.txt` se amplía, no se reescribe: declara los sitemaps de todos los sitios.
 - `404.html` usa rutas absolutas porque se sirve desde cualquier profundidad.
 - Todo lo que esté en este repo se publica: los documentos de trabajo no van aquí.
-
-- `assets/hub.css` es ahora solo el estilo de los 404: lo cargan el de la raíz y el del portafolio.
-  La portada usa `assets/flujo.css`.
+- `assets/hub.css` es solo el estilo de los 404: lo cargan el de la raíz y el del portafolio. La
+  portada usa `assets/flujo.css`.
 
 ### Archivos
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | Todo el contenido, y los dos SVG del flujo ya ejecutados (horizontal y vertical) |
-| `assets/flujo.css` | Capa base apilada y, con `.flujo-activo`, la escena fijada |
-| `assets/flujo.js` | El scroll ejecuta el flujo; copiar el correo |
-| `assets/vendor/gsap/` | GSAP 3.15.1 y ScrollTrigger |
-| `assets/previews/` | Capturas de los cuatro sitios en WebP |
-| `_herramientas/` | Scripts que se corren a mano; no forman parte de la página |
+| `index.html` | Todo el contenido, en orden de lectura, con las piezas que se construyen marcadas con `data-build` |
+| `assets/flujo.css` | La capa base, ya construida, y lo que se oculta para construirlo (solo con `.js`) |
+| `assets/swarm.js` | Los agentes, las escenas, el HUD, el respaldo de la línea conectora y copiar el correo |
+| `assets/previews/` | Capturas de los cuatro sitios a 1200×630 y a 600×315, en WebP |
+| `_herramientas/` | Scripts que se corren a mano; no forman parte de la página ni se publican |
 
 ### Cuándo se ve qué
 
-Un `<script>` corto en el `<head>` pone `.flujo-activo` antes del primer pintado. Sin esa clase, la
-página es la capa base: el flujo ejecutado y los paneles apilados.
+Un `<script>` corto en el `<head>` pone la clase `js` antes del primer pintado. Solo con esa clase se
+ocultan las piezas que el swarm va a construir.
 
 | Situación | Qué se ve |
 |---|---|
-| Sin JavaScript | Capa base |
-| `prefers-reduced-motion` | Capa base, y GSAP ni se usa |
-| Ventana de menos de 560 px de alto | Capa base |
-| GSAP o `flujo.js` no cargan, fallan o tardan más de 5 s | Capa base |
+| Sin JavaScript | Todo construido, con la línea llena |
+| `prefers-reduced-motion` | Todo construido, sin agentes, sin HUD y con la línea llena |
+| `swarm.js` no carga, falla o tarda más de 4 s | Todo construido |
+| Recargar en la misma pestaña | Lo ya construido aparece completo (`sessionStorage`) |
+
+### Cómo se construye
+
+- **Se dispara, no se arrastra.** Cada escena se construye una vez, cuando su parte de arriba cruza
+  el 65 % de la pantalla, y lo construido se queda al subir.
+- **Una escena a la vez.** Si llega una nueva mientras otra se construye, la anterior termina al
+  instante. Las que quedaron atrás sin construir (por un salto, la tecla Fin o un ancla) aparecen
+  completas al instante.
+- **Duración.** El inicio tarda hasta 2,5 s y cada escena hasta 1,5 s; un texto largo se teclea en
+  unos 600 ms.
+- **La línea conectora sí sigue el scroll**, con `animation-timeline: view()`, y se llena cuando la
+  misma línea del 65 % pasa por cada nodo. Sin soporte, la mueve un `requestAnimationFrame` que solo
+  se pide tras un scroll.
+- **Atajos.** Esc o «Mostrar todo» construyen lo que falta; «Repetir» vuelve al inicio y reinicia el
+  flujo. Si el foco del teclado cae en una escena sin construir, aparece al instante.
+- **Sin saltos de diseño.** Solo se anima `transform` y `opacity`. El tecleo revela, letra por letra,
+  una copia con el texto completo (`aria-hidden`) sobre el texto real, que queda en el DOM para el
+  lector de pantalla; el cursor es el `::after` de la última letra.
 
 ### Herramientas
 
@@ -77,39 +93,24 @@ Se instalan una vez con `npm --prefix _herramientas install` y usan el Chrome o 
 | Comando | Qué hace |
 |---|---|
 | `npm --prefix _herramientas run capturas` | Vuelve a tomar las vistas previas de los cuatro sitios |
-| `npm --prefix _herramientas run datos` | Compara cada versión, estado y cifra de Nexus con su fuente; falla si alguna no cuadra |
-| `npm --prefix _herramientas run grafo` | Reescribe los dos SVG del flujo en `index.html` a partir de `grafo.mjs` |
 
-Las cifras no se actualizan solas: cuando un proyecto publique una versión, `datos` lo señala y se
-corrige a mano en `index.html` (y en `grafo.mjs` si la cifra va en un nodo).
-
-### Movimiento
-
-- Cada paso se detiene en su panel, y Nexus tiene la pausa más larga. Al soltar el scroll, se ajusta
-  al paso más cercano.
-- La cámara del lienzo sigue al nodo que se ejecuta; en celular el grafo es vertical y se lee a
-  tamaño real.
-- El anillo de «ejecutándose» avanza con el scroll, no con el reloj: si el scroll se detiene, el anillo
-  también.
-- Los nodos son enlaces a su paso; con el teclado, el grafo es una sola parada y se recorre con las
-  flechas.
-- En reposo no se dibuja nada.
+Las tarjetas no llevan versiones ni cifras: se desactualizan y no se mantienen aquí.
 
 ### Colores
 
 | Token | Valor | Uso | Contraste |
 |---|---|---|---|
-| `--fondo` / `--panel` | `#0b0d12` / `#13161e` | Fondo y paneles | — |
+| `--fondo` / `--panel` | `#0b0d12` / `#13161e` | Fondo y tarjetas | — |
 | `--texto` | `#f0ede8` | Texto principal | 15,49:1 sobre `--panel` |
-| `--texto-2` | `#a3a6af` | Texto de apoyo y nodos pendientes | 7,43:1 sobre `--panel` (6,85:1 dentro de un nodo) |
-| `--n8n` | `#ea4b71` | Botón principal y «MI FUERTE» | Texto `#0b0d12` encima: 5,32:1 (blanco daba 3,66:1) |
-| `--oro` / `--oro-2` | `#c9a96e` / `#e6c78f` | Aristas ejecutadas y cifras | — |
+| `--texto-2` | `#a3a6af` | Texto de apoyo | 7,43:1 sobre `--panel` |
+| `--n8n` | `#ea4b71` | Moss Nexus, botón principal, el agente Webhook | Texto `#0b0d12` encima: 5,32:1 |
+| `--oro` / `--oro-2` | `#c9a96e` / `#e6c78f` | Cajas de construcción, rol del inicio | — |
 | `--ok` | `#6fcf97` | Nodos ejecutados | — |
 
-Fuentes autoalojadas: Syne 800 para el titular, DM Sans para el texto y JetBrains Mono para el JSON.
+Los cinco agentes usan `--n8n`, `--oro`, `--ok`, `--texto` y `--texto-2`. Fuentes autoalojadas: Syne
+800 para el nombre, DM Sans para el texto y JetBrains Mono para los agentes, las medidas y el HUD.
 
 ## Licencia
 
 MIT para el código. Los textos, las imágenes y la marca personal no están cubiertos. Las fuentes de
-`assets/fonts/` tienen su propia licencia SIL OFL, y GSAP (`assets/vendor/gsap/`) la suya, estándar y
-sin costo. Ver [LICENSE](LICENSE).
+`assets/fonts/` tienen su propia licencia SIL OFL. Ver [LICENSE](LICENSE).
