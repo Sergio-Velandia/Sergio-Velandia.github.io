@@ -31,6 +31,16 @@
   <link rel="preload" href="/assets/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/flujo.css">
+  <script>
+    /* Marca la página como «con JavaScript» antes del primer pintado: solo con esa clase se ocultan
+       las piezas que el swarm va a construir. Si swarm.js no arranca en 4 s, todo vuelve a la vista. */
+    (function () {
+      var raiz = document.documentElement;
+      raiz.classList.add("js");
+      setTimeout(function () { if (!window.__swarm) raiz.classList.remove("js"); }, 4000);
+    })();
+  </script>
+  <script src="/assets/swarm.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
   <a class="saltar" href="#hablemos">Saltar al contacto</a>
@@ -128,6 +138,14 @@
       </ul>
     </section>
   </main>
+
+  <div class="hud" id="hud" role="group" aria-label="Ejecución del flujo" hidden>
+    <span class="hud__punto" aria-hidden="true"></span>
+    <span class="hud__texto" id="hud-texto">Esperando ejecución</span>
+    <button type="button" id="hud-todo">Mostrar todo</button>
+    <button type="button" id="hud-repetir" hidden>Repetir</button>
+  </div>
+  <p class="oculto" role="status" id="hud-anuncio"></p>
 
   <footer class="pie">
     <p>Hecho en Bogotá · sergio-velandia.dev</p>

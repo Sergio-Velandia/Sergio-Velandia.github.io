@@ -202,10 +202,54 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 
 .pie { padding: 1rem var(--borde) calc(6rem + env(safe-area-inset-bottom)); color: var(--texto-2); font: 400 0.85rem var(--mono); text-align: center; }
 
+/* ---------- Construcción: solo con .js (el <head> la pone si hay JavaScript) ---------- */
+
+.js [data-build] { transition: opacity 250ms linear; }
+.js [data-build]:not(.hecho) { opacity: 0; }
+.js .escena:not(.hecha) .nodo-flujo { border-color: var(--nodo-borde); background: var(--nodo-caja); color: var(--texto-2); }
+.js .escena:not(.hecha) .nodo-flujo::after { opacity: 0; }
+.js .escena.construyendo .nodo-flujo { border-color: var(--oro); }
+
+/* Tecleo: el texto real queda transparente (el lector de pantalla lo lee entero, el diseño no salta)
+   y encima se escribe una copia oculta para la asistencia, con el cursor en ::after. */
+.escribiendo { position: relative; color: transparent !important; }
+.tecleo { position: absolute; inset: 0; color: var(--tecleo-color); pointer-events: none; }
+.tecleo::after { content: "|"; margin-left: 0.04em; color: var(--oro-2); font-weight: 400; }
+
+/* El overlay cubre el documento, no la ventana: hay scroll. */
+.overlay { position: absolute; top: 0; left: 0; z-index: 20; width: 100%; overflow: hidden; pointer-events: none; }
+.caja-obra { position: absolute; border: 1.5px solid var(--oro); border-radius: 4px; background: rgb(201 169 110 / 0.06); transform: scale(0); transform-origin: 0 0; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.caja-obra.abierta { transform: scale(1); }
+.medida { position: absolute; padding: 1px 5px; border-radius: 3px; background: var(--oro); color: var(--fondo); font: 600 10px/1.4 var(--mono); white-space: nowrap; opacity: 0; transition: opacity 150ms linear; }
+.medida.visible { opacity: 1; }
+.agente { position: absolute; top: 0; left: 0; transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms linear; }
+.agente svg { display: block; }
+.agente__nombre { position: absolute; top: 14px; left: 12px; padding: 2px 6px; border-radius: 4px; color: var(--fondo); font: 600 10px/1.4 var(--mono); white-space: nowrap; transition: opacity 200ms linear; }
+.agente.fuera { opacity: 0; }
+
+/* HUD: una píldora fija abajo, en lenguaje de n8n. No roba el foco. */
+.hud {
+  position: fixed; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 50%; z-index: 25;
+  display: flex; align-items: center; gap: 0.6rem; max-width: calc(100vw - 2rem);
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 1px solid var(--linea); border-radius: 999px;
+  background: rgb(19 22 30 / 0.95); box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--texto-2); font: 400 0.8rem var(--mono); transform: translateX(-50%);
+}
+.hud[hidden] { display: none; }
+.hud__punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); }
+.hud.completo .hud__punto { background: var(--ok); }
+.hud__texto { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hud button { flex: none; min-height: 36px; padding: 0.3rem 0.85rem; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel-2); color: var(--texto); font: 500 0.8rem var(--sans); cursor: pointer; touch-action: manipulation; }
+.hud button:hover { border-color: var(--oro); }
+.hud button[hidden] { display: none; }
+
 /* ---------- Celular ---------- */
 
 @media (max-width: 37.5rem) {
   :root { --canal: 2.75rem; --nodo: 2.1rem; }
+  .agente.quieto .agente__nombre { opacity: 0; }  /* quietos en el borde: sin etiqueta para no tapar texto */
+  .hud { gap: 0.45rem; padding-left: 0.7rem; font-size: 0.7rem; }
+  .hud button { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
   .nodo-flujo { border-radius: 10px; font-size: 0.7rem; }
   .nodo-flujo svg { width: 1.05rem; height: 1.05rem; }
   .tarjeta, .escena--estrella .tarjeta { padding: 1rem; }

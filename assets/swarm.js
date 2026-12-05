@@ -1,0 +1,344 @@
+/* Hub · el swarm: cursores con nombre de nodo de n8n construyen cada escena cuando entra en pantalla.
+   Fuente del efecto original: [[COMPLETAR]]
+
+   Mejora progresiva: el HTML trae todo construido. Este archivo solo actúa si el <head> puso la clase
+   .js; con ella, el CSS oculta las piezas [data-build] hasta que un agente las construye.
+   Se dispara, no se arrastra: cada escena se construye una vez y lo construido se queda. */
+(function () {
+  "use strict";
+
+  var raiz = document.documentElement;
+  window.__swarm = true;
+
+  /* ---------- Copiar el correo: funciona con o sin swarm ---------- */
+  var avisoCopia = document.querySelector(".aviso-copia");
+  [].forEach.call(document.querySelectorAll("[data-copiar]"), function (boton) {
+    boton.hidden = false;
+    boton.addEventListener("click", function () {
+      var correo = boton.getAttribute("data-copiar");
+      var listo = function (ok) {
+        if (avisoCopia) avisoCopia.textContent = ok ? "Correo copiado: " + correo : "Copia este correo: " + correo;
+        boton.textContent = ok ? "✓ Copiado" : "Selecciónalo y cópialo";
+        setTimeout(function () { boton.textContent = "Copiar correo"; }, 2500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(correo).then(function () { listo(true); }, function () { listo(false); });
+      else listo(false);
+    });
+  });
+
+  if (!raiz.classList.contains("js")) return;
+
+  /* ---------- Constantes ---------- */
+
+  var NOMBRES = ["Webhook", "AI Agent", "Code", "HTTP Request", "Set"];
+  // Colores de la paleta del hub; el primero es el rosa de n8n.
+  var COLORES = ["--n8n", "--oro", "--ok", "--texto", "--texto-2"];
+  var PRESUPUESTO_INICIO = 2500;
+  var PRESUPUESTO_ESCENA = 1500;
+  var SEPARACION_INICIO = 300;
+  var SEPARACION_ESCENA = 150;
+  var TECLEO_MAXIMO = 600;
+  var PASO_TECLEO = 18;
+
+  var escenas = [].slice.call(document.querySelectorAll(".escena[data-escena]"));
+  var TOTAL = escenas.length;
+  var hud = document.getElementById("hud");
+  var hudTexto = document.getElementById("hud-texto");
+  var botonTodo = document.getElementById("hud-todo");
+  var botonRepetir = document.getElementById("hud-repetir");
+  var anuncio = document.getElementById("hud-anuncio");
+
+  var overlay = null;
+  var agentes = [];
+  var hechas = new Set();
+  var corrida = null; // { ctrl, i }: la única corrida en marcha
+  var finalAnunciado = false;
+
+  function variable(nombre) { return getComputedStyle(raiz).getPropertyValue(nombre).trim(); }
+  function errorAbortado() { var e = new Error("abortado"); e.name = "AbortError"; return e; }
+  function esAbortado(e) { return e && e.name === "AbortError"; }
+
+  function esperar(ms, signal) {
+    return new Promise(function (resolver, rechazar) {
+      if (signal.aborted) return rechazar(errorAbortado());
+      var id = setTimeout(resolver, ms);
+      signal.addEventListener("abort", function () { clearTimeout(id); rechazar(errorAbortado()); }, { once: true });
+    });
+  }
+
+  /* ---------- Overlay y agentes ---------- */
+
+  // El overlay va sobre el documento, no sobre la ventana: hay scroll, así que todo se posiciona
+  // con coordenadas de página (getBoundingClientRect + scroll).
+  function crearOverlay() {
+    overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.appendChild(overlay);
+    medirDocumento();
+  }
+
+  function medirDocumento() {
+    if (overlay) overlay.style.height = document.documentElement.scrollHeight + "px";
+  }
+
+  function cantidadAgentes() { return innerWidth < 600 ? 3 : NOMBRES.length; }
+
+  function crearAgentes() {
+    agentes.forEach(function (a) { a.el.remove(); });
+    agentes = [];
+    var x = innerWidth / 2, y = scrollY + innerHeight / 2;
+    for (var i = 0; i < cantidadAgentes(); i++) {
+      var color = variable(COLORES[i]);
+      var el = document.createElement("div");
+      el.className = "agente";
+      el.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 1L6 14L8.5 8.5L14 6L1 1Z" fill="' + color + '" stroke="#0b0d12"/></svg>' +
+        '<span class="agente__nombre" style="background:' + color + '">' + NOMBRES[i] + "</span>";
+      overlay.appendChild(el);
+      var agente = { el: el, x: 0, y: 0 };
+      mover(agente, x + i * 6, y + i * 6);
+      agentes.push(agente);
+    }
+  }
+
+  function mover(agente, x, y) {
+    agente.x = x;
+    agente.y = y;
+    agente.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+  }
+
+  // Entre escenas, los agentes esperan quietos a un lado de la última escena construida.
+  function estacionar(i) {
+    var r = escenas[i].getBoundingClientRect();
+    var flujo = document.getElementById("flujo").getBoundingClientRect();
+    var hayAire = innerWidth - flujo.right > 150;
+    var x = hayAire ? flujo.right + 16 : document.documentElement.clientWidth - 22;
+    agentes.forEach(function (a, k) {
+      a.el.classList.add("quieto");
+      mover(a, x, r.top + scrollY + 64 + k * 30);
+    });
+  }
+
+  // Al terminar el flujo se agrupan y se desvanecen.
+  function despedir() {
+    var r = escenas[TOTAL - 1].getBoundingClientRect();
+    var x = r.left + Math.min(r.width, 520) * 0.6, y = r.top + scrollY + r.height * 0.5;
+    agentes.forEach(function (a, k) {
+      a.el.classList.remove("quieto");
+      mover(a, x + k * 4, y + k * 4);
+      setTimeout(function () { a.el.classList.add("fuera"); }, 380);
+    });
+  }
+
+  /* ---------- Construcción de un elemento ---------- */
+
+  function terminarElemento(el) {
+    var tecleo = el.querySelector(":scope > .tecleo");
+    if (tecleo) tecleo.remove();
+    el.classList.remove("escribiendo");
+    el.style.removeProperty("--tecleo-color");
+    el.classList.add("hecho");
+  }
+
+  function limpiarObra(i) {
+    if (!overlay) return;
+    [].forEach.call(overlay.querySelectorAll('[data-obra="' + i + '"]'), function (n) { n.remove(); });
+  }
+
+  // El texto real se queda en el DOM (transparente, así el lector de pantalla lo lee entero y el
+  // diseño no salta) y encima se escribe una copia oculta para la asistencia, con el cursor en ::after.
+  function escribir(el, signal) {
+    var texto = el.textContent;
+    var paso = Math.min(PASO_TECLEO, TECLEO_MAXIMO / Math.max(1, texto.length));
+    el.style.setProperty("--tecleo-color", getComputedStyle(el).color);
+    var copia = document.createElement("span");
+    copia.className = "tecleo";
+    copia.setAttribute("aria-hidden", "true");
+    el.appendChild(copia);
+    el.classList.add("escribiendo", "hecho");
+    var inicio = performance.now();
+    return new Promise(function (resolver, rechazar) {
+      var id = 0;
+      function avanzar() {
+        var n = Math.min(texto.length, Math.floor((performance.now() - inicio) / paso) + 1);
+        copia.textContent = texto.slice(0, n);
+        if (n >= texto.length) { terminarElemento(el); resolver(); return; }
+        id = setTimeout(avanzar, paso);
+      }
+      signal.addEventListener("abort", function () { clearTimeout(id); rechazar(errorAbortado()); }, { once: true });
+      avanzar();
+    });
+  }
+
+  function construirElemento(el, agente, i, retraso, signal) {
+    var caja, medida;
+    return esperar(retraso, signal)
+      .then(function () {
+        var r = el.getBoundingClientRect();
+        var x = r.left + scrollX, y = r.top + scrollY;
+        agente.el.classList.remove("quieto");
+        mover(agente, x + r.width * 0.7, y + Math.min(r.height * 0.5, 40));
+        caja = document.createElement("div");
+        caja.className = "caja-obra";
+        caja.dataset.obra = i;
+        caja.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + r.width + "px;height:" + r.height + "px";
+        medida = document.createElement("span");
+        medida.className = "medida";
+        medida.dataset.obra = i;
+        medida.textContent = Math.round(r.width) + " × " + Math.round(r.height);
+        medida.style.cssText = "left:" + x + "px;top:" + (y + r.height + 4) + "px";
+        return esperar(200, signal);
+      })
+      .then(function () {
+        overlay.appendChild(caja);
+        overlay.appendChild(medida);
+        requestAnimationFrame(function () { caja.classList.add("abierta"); medida.classList.add("visible"); });
+        return esperar(200, signal);
+      })
+      .then(function () {
+        if (el.hasAttribute("data-type")) return escribir(el, signal);
+        terminarElemento(el);
+      })
+      .then(function () { return esperar(150, signal); })
+      .then(function () { caja.remove(); medida.remove(); });
+  }
+
+  /* ---------- Escenas ---------- */
+
+  function elementosDe(escena) { return [].slice.call(escena.querySelectorAll("[data-build]")); }
+
+  function completarEscena(i) {
+    elementosDe(escenas[i]).forEach(terminarElemento);
+    escenas[i].classList.remove("construyendo");
+    escenas[i].classList.add("hecha");
+    hechas.add(i);
+    limpiarObra(i);
+  }
+
+  function construirEscena(i) {
+    if (corrida) corrida.ctrl.abort(); // una escena a la vez: la anterior termina al instante
+    var ctrl = new AbortController();
+    corrida = { ctrl: ctrl, i: i };
+    escenas[i].classList.add("construyendo");
+    actualizarHud();
+
+    var separacion = i === 0 ? SEPARACION_INICIO : SEPARACION_ESCENA;
+    var trabajos = elementosDe(escenas[i]).map(function (el, k) {
+      return construirElemento(el, agentes[k % agentes.length], i, k * separacion, ctrl.signal);
+    });
+    // Tope de duración: si algo se alarga, lo que falte aparece de una vez.
+    esperar(i === 0 ? PRESUPUESTO_INICIO : PRESUPUESTO_ESCENA, ctrl.signal).then(function () { ctrl.abort(); }, function () {});
+
+    return Promise.all(trabajos).catch(function (e) { if (!esAbortado(e)) throw e; }).then(function () {
+      completarEscena(i);
+      if (corrida && corrida.ctrl === ctrl) {
+        corrida = null;
+        ctrl.abort();
+        if (hechas.size === TOTAL) final();
+        else estacionar(i);
+        siguiente(); // si otra escena ya espera a la vista, va por ella
+      }
+      actualizarHud();
+    });
+  }
+
+  // Escenas cuya parte de arriba ya cruzó la zona de disparo.
+  var enZona = new Set();
+
+  // Elige qué construir. La primera escena sin construir que está a la vista; si ya hay una en
+  // marcha, solo una que llegue después de ella (la anterior termina al instante). Las escenas que
+  // quedaron atrás (por encima, fuera de la vista) aparecen completas al instante.
+  function siguiente() {
+    var desde = corrida ? corrida.i + 1 : 0;
+    var objetivo = -1;
+    for (var i = desde; i < TOTAL; i++) if (enZona.has(i) && !hechas.has(i)) { objetivo = i; break; }
+    if (objetivo < 0) return;
+    for (var j = 0; j < objetivo; j++) if (!hechas.has(j) && !enZona.has(j) && !(corrida && corrida.i === j)) completarEscena(j);
+    construirEscena(objetivo);
+  }
+
+  function final() {
+    despedir();
+    actualizarHud();
+  }
+
+  /* ---------- HUD ---------- */
+
+  function actualizarHud() {
+    var todo = hechas.size === TOTAL;
+    hud.classList.toggle("completo", todo);
+    if (todo) hudTexto.textContent = "Flujo completado · " + TOTAL + "/" + TOTAL + " nodos";
+    else if (corrida) hudTexto.textContent = "Ejecutando · " + escenas[corrida.i].dataset.nombre + " (" + (corrida.i + 1) + " de " + TOTAL + ")";
+    else hudTexto.textContent = "En pausa · " + hechas.size + "/" + TOTAL + " nodos";
+    botonTodo.hidden = todo;
+    botonRepetir.hidden = !todo;
+    if (todo && !finalAnunciado) { anuncio.textContent = "Flujo completado: los " + TOTAL + " nodos están construidos."; finalAnunciado = true; }
+  }
+
+  function mostrarTodo() {
+    if (corrida) { corrida.ctrl.abort(); corrida = null; }
+    escenas.forEach(function (_, i) { if (!hechas.has(i)) completarEscena(i); });
+    final();
+  }
+
+  function reiniciarEscenas() {
+    if (corrida) { corrida.ctrl.abort(); corrida = null; }
+    hechas.clear();
+    finalAnunciado = false;
+    anuncio.textContent = "";
+    if (overlay) overlay.textContent = "";
+    escenas.forEach(function (e) {
+      e.classList.remove("hecha", "construyendo");
+      elementosDe(e).forEach(function (el) {
+        var tecleo = el.querySelector(":scope > .tecleo");
+        if (tecleo) tecleo.remove();
+        el.classList.remove("hecho", "escribiendo");
+        el.style.removeProperty("--tecleo-color");
+      });
+    });
+  }
+
+  function repetir() {
+    reiniciarEscenas();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    crearAgentes();
+    actualizarHud();
+    construirEscena(0);
+  }
+
+  /* ---------- Arranque ---------- */
+
+  function iniciar() {
+    crearOverlay();
+    crearAgentes();
+    hud.hidden = false;
+
+    botonTodo.addEventListener("click", mostrarTodo);
+    botonRepetir.addEventListener("click", function () {
+      repetir();
+      botonTodo.focus({ preventScroll: true }); // «Repetir» se oculta: el foco pasa a su vecino, no se pierde
+    });
+
+    // La parte de arriba de la escena cruza el 65 % de la pantalla: equivale a «35 % visible», y
+    // también funciona con tarjetas más altas que la pantalla.
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        var i = +e.target.dataset.escena;
+        if (e.isIntersecting) enZona.add(i);
+        else enZona.delete(i);
+      });
+      siguiente();
+    }, { rootMargin: "0px 0px -35% 0px", threshold: 0 });
+    escenas.slice(1).forEach(function (e) { observador.observe(e); });
+
+    new ResizeObserver(medirDocumento).observe(document.body);
+    construirEscena(0);
+  }
+
+  try {
+    iniciar();
+  } catch (error) {
+    raiz.classList.remove("js");
+    if (window.console) console.error(error);
+  }
+})();
