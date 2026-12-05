@@ -210,6 +210,22 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 .js .escena:not(.hecha) .nodo-flujo::after { opacity: 0; }
 .js .escena.construyendo .nodo-flujo { border-color: var(--oro); }
 
+/* Línea conectora: su llenado sigue al scroll (sí se arrastra, al revés que las escenas).
+   Se llena cuando la línea de disparo —el 65 % de la pantalla, la misma de las escenas— pasa por
+   cada nodo. Solo anima transform. Sin soporte de animation-timeline, la mueve swarm.js. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .conector__relleno { transform: scaleY(0); }
+  @supports (animation-timeline: view()) {
+    .js .conector { view-timeline: --linea block; }
+    .js .conector__relleno {
+      animation: llenar 1ms linear both;   /* Firefox exige una duración distinta de cero */
+      animation-timeline: --linea;          /* después del atajo «animation», que la reinicia */
+      animation-range: cover 35vh cover calc(100% - 65vh);
+    }
+  }
+}
+@keyframes llenar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
 /* Tecleo: el texto real queda transparente (el lector de pantalla lo lee entero, el diseño no salta)
    y encima se escribe una copia oculta para la asistencia, con el cursor en ::after. */
 .escribiendo { position: relative; color: transparent !important; }

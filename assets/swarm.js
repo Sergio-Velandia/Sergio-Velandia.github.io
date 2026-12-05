@@ -306,6 +306,37 @@
     construirEscena(0);
   }
 
+  /* ---------- Línea conectora: respaldo sin animation-timeline ---------- */
+
+  // Un solo requestAnimationFrame, pedido solo cuando hubo scroll. Las medidas se toman al
+  // redimensionar, nunca dentro del cuadro.
+  function respaldoConector() {
+    if (window.CSS && CSS.supports && CSS.supports("animation-timeline: view()")) return;
+    var linea = document.querySelector(".conector");
+    var relleno = document.querySelector(".conector__relleno");
+    if (!linea || !relleno) return;
+    var arriba = 0, alto = 1, alturaVentana = innerHeight, y = scrollY, pedido = false, escrito = -1;
+    function medir() {
+      var r = linea.getBoundingClientRect();
+      arriba = r.top + scrollY;
+      alto = Math.max(1, r.height);
+      alturaVentana = innerHeight;
+      pintar();
+    }
+    function pintar() {
+      pedido = false;
+      var f = Math.min(1, Math.max(0, (y + alturaVentana * 0.65 - arriba) / alto));
+      f = Math.round(f * 1000) / 1000;
+      if (f !== escrito) { relleno.style.transform = "scaleY(" + f + ")"; escrito = f; }
+    }
+    addEventListener("scroll", function () {
+      y = scrollY;
+      if (!pedido) { pedido = true; requestAnimationFrame(pintar); }
+    }, { passive: true });
+    new ResizeObserver(medir).observe(document.body);
+    medir();
+  }
+
   /* ---------- Arranque ---------- */
 
   function iniciar() {
@@ -332,6 +363,7 @@
     escenas.slice(1).forEach(function (e) { observador.observe(e); });
 
     new ResizeObserver(medirDocumento).observe(document.body);
+    respaldoConector();
     construirEscena(0);
   }
 
