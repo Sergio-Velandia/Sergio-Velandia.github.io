@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sergio Velandia · Automatización con n8n</title>
-  <meta name="description" content="Automatizo lo que hoy se hace a mano. Flujos de n8n probados y aplicaciones web con React y Firebase.">
+  <title>Sergio Velandia · Automatización con n8n, Full-Stack y Power BI</title>
+  <meta name="description" content="Automatizo lo que hoy se hace a mano y convierto los datos en tableros: automatización con n8n, desarrollo Full-Stack y análisis de datos con Power BI.">
   <link rel="canonical" href="https://sergio-velandia.dev/">
   <meta name="theme-color" content="#0b0d12">
 
@@ -34,148 +34,103 @@
 </head>
 <body>
   <a class="saltar" href="#hablemos">Saltar al contacto</a>
-  <div class="progreso" aria-hidden="true"></div>
 
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11.5H12z"/></symbol>
-    <symbol id="i-reparte" viewBox="0 0 24 24"><path d="M3 12h6M9 12c4 0 5-6.5 11-6.5M9 12h11M9 12c4 0 5 6.5 11 6.5"/></symbol>
     <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M5 19.5C5 10.5 11 4.5 20 4.5c0 9-6 15-15 15z"/><path d="m5 19.5 8-8"/></symbol>
     <symbol id="i-olla" viewBox="0 0 24 24"><path d="M2.5 11h19"/><path d="M4.5 11v2.5c0 3.6 3.4 6 7.5 6s7.5-2.4 7.5-6V11"/><path d="M9 3.5c-1 1.4 1 2.4 0 4M15 3.5c-1 1.4 1 2.4 0 4"/></symbol>
-    <symbol id="i-une" viewBox="0 0 24 24"><path d="M4 5.5c6 0 6 6.5 10 6.5M4 12h10M4 18.5c6 0 6-6.5 10-6.5M14 12h6M17 9l3 3-3 3"/></symbol>
     <symbol id="i-sobre" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
   </svg>
 
-  <main id="flujo">
-    <div class="escenario">
-      <div class="izquierda">
-        <header class="portada">
-          <p class="ojal"><span class="punto" aria-hidden="true"></span>Flujo activo · hola-soy-sergio</p>
-          <h1><span class="nombre">Sergio Velandia.</span> <span class="oro">Automatizo lo que hoy se hace a mano.</span></h1>
-          <p class="entrada">Flujos de n8n probados en instancias reales y aplicaciones web con React, TypeScript y Firebase. Busco contrato de aprendizaje en Bogotá.</p>
-          <div class="acciones">
-            <a class="boton" href="/Moss-Nexus/">Ir a Moss Nexus</a>
-          </div>
-        </header>
+  <!-- El hub es un flujo de n8n: cada escena es un nodo y la línea conectora los une. -->
+  <main class="flujo" id="flujo">
+    <div class="conector" aria-hidden="true"><span class="conector__relleno"></span></div>
 
+    <section class="escena escena--inicio" id="inicio" data-escena="0" data-nombre="Inicio" aria-labelledby="titulo-inicio">
+      <span class="nodo-flujo" aria-hidden="true"><svg><use href="#i-rayo"/></svg></span>
+      <h1 id="titulo-inicio" data-build data-type>Sergio Velandia.</h1>
+      <p class="rol" data-build data-type>Automatización con n8n · Full-Stack · Análisis de datos con Power BI</p>
+      <p class="frase" data-build data-type>Automatizo lo que hoy se hace a mano y convierto los datos en tableros.</p>
+      <p class="ciudad" data-build>Bogotá, Colombia</p>
+      <p class="pista" data-build><a href="#moss-nexus">Baja para ejecutar el flujo ↓</a></p>
+    </section>
+
+    <section class="escena escena--tarjeta escena--estrella" id="moss-nexus" data-escena="1" data-nombre="Moss Nexus" aria-labelledby="titulo-nexus">
+      <span class="nodo-flujo nodo-flujo--texto" aria-hidden="true">n8n</span>
+      <article class="tarjeta" data-build>
+        <div class="tarjeta__texto">
+          <p class="insignia">Mi fuerte</p>
+          <h2 id="titulo-nexus" data-build data-type translate="no">Moss Nexus</h2>
+          <p data-build data-type>Flujos de n8n listos para copiar, explicados paso a paso y con sus limitaciones escritas.</p>
+        </div>
+        <figure class="tarjeta__vista" data-build>
+          <img src="/assets/previews/moss-nexus-1200.webp" srcset="/assets/previews/moss-nexus-600.webp 600w, /assets/previews/moss-nexus-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 92vw" width="1200" height="630" loading="lazy" decoding="async" alt="Portada de Moss Nexus: el titular «Del problema al flujo en minutos», un buscador de plantillas y las cifras 13 plantillas, 9 probadas en n8n, 7 categorías y 9 apps conectadas.">
+        </figure>
+        <a class="boton boton--primario tarjeta__boton" href="/Moss-Nexus/" data-build>Abrir Moss Nexus</a>
+      </article>
+    </section>
+
+    <section class="escena escena--tarjeta" id="moss" data-escena="2" data-nombre="Moss" aria-labelledby="titulo-moss">
+      <span class="nodo-flujo" aria-hidden="true"><svg><use href="#i-hoja"/></svg></span>
+      <article class="tarjeta" data-build>
+        <div class="tarjeta__texto">
+          <h2 id="titulo-moss" data-build data-type translate="no">Moss</h2>
+          <p data-build data-type>Mi jardín digital: guías, componentes en vivo, rutas de aprendizaje y una bitácora de lo que sale mal.</p>
+        </div>
+        <figure class="tarjeta__vista" data-build>
+          <img src="/assets/previews/moss-1200.webp" srcset="/assets/previews/moss-600.webp 600w, /assets/previews/moss-1200.webp 1200w" sizes="(min-width: 60rem) 30rem, 92vw" width="1200" height="630" loading="lazy" decoding="async" alt="Portada de Moss: «Tu jardín digital de código», un buscador y accesos a Rutas, Laboratorio, Manual, Bitácora, Proyectos y Herbario, junto a los signos vitales del jardín.">
+        </figure>
+        <a class="boton tarjeta__boton" href="/Moss/" data-build>Abrir Moss</a>
+      </article>
+    </section>
+
+    <section class="escena escena--tarjeta" id="moss-taste" data-escena="3" data-nombre="Moss Taste" aria-labelledby="titulo-taste">
+      <span class="nodo-flujo" aria-hidden="true"><svg><use href="#i-olla"/></svg></span>
+      <article class="tarjeta" data-build>
+        <div class="tarjeta__texto">
+          <h2 id="titulo-taste" data-build data-type translate="no">Moss Taste</h2>
+          <p data-build data-type>Recetario familiar con cuentas y Firestore. Te dice cuánto comprar y cuánto cuesta en COP para las porciones que vas a servir.</p>
+        </div>
+        <figure class="tarjeta__vista" data-build>
+          <img src="/assets/previews/moss-taste-1200.webp" srcset="/assets/previews/moss-taste-600.webp 600w, /assets/previews/moss-taste-1200.webp 1200w" sizes="(min-width: 60rem) 30rem, 92vw" width="1200" height="630" loading="lazy" decoding="async" alt="Portada de Moss Taste: «El recetario de la familia», con los botones Ver recetas y ¿Qué cocino hoy?, y tres recetas destacadas ilustradas.">
+        </figure>
+        <a class="boton tarjeta__boton" href="/Moss-Taste/" data-build>Abrir Moss Taste</a>
+      </article>
+    </section>
+
+    <section class="escena escena--tarjeta" id="portafolio" data-escena="4" data-nombre="Portafolio" aria-labelledby="titulo-portafolio">
+      <span class="nodo-flujo nodo-flujo--texto" aria-hidden="true">SV</span>
+      <article class="tarjeta" data-build>
+        <div class="tarjeta__texto">
+          <h2 id="titulo-portafolio" data-build data-type>Portafolio</h2>
+          <p data-build data-type>Quién soy, qué he hecho y cómo contactarme, en español e inglés.</p>
+        </div>
+        <figure class="tarjeta__vista" data-build>
+          <img src="/assets/previews/portafolio-1200.webp" srcset="/assets/previews/portafolio-600.webp 600w, /assets/previews/portafolio-1200.webp 1200w" sizes="(min-width: 60rem) 30rem, 92vw" width="1200" height="630" loading="lazy" decoding="async" alt="Portada del portafolio: el nombre Sergio Velandia en letras grandes, «Desarrollador Web Full Stack» y los botones Contáctame, Descargar CV y Ver mi GitHub.">
+        </figure>
+        <a class="boton tarjeta__boton" href="/mi-portafolio/" data-build>Abrir el portafolio</a>
+      </article>
+    </section>
+
+    <section class="escena escena--cierre" id="hablemos" data-escena="5" data-nombre="Hablemos" aria-labelledby="titulo-hablemos">
+      <span class="nodo-flujo" aria-hidden="true"><svg><use href="#i-sobre"/></svg></span>
+      <p class="completado" data-build>Flujo completado ✓</p>
+      <h2 id="titulo-hablemos" data-build data-type>¿Tu empresa todavía hace procesos a mano?</h2>
+      <p data-build data-type>Facturas que alguien copia a una hoja, alertas que nadie ve, reportes que se arman cada lunes. Cuéntame cuál y lo miramos.</p>
+      <div class="correo" data-build>
+        <span class="correo__texto">contacto@sergio-velandia.dev</span>
+        <button class="boton boton--primario" type="button" data-copiar="contacto@sergio-velandia.dev" hidden>Copiar correo</button>
       </div>
-
-      <div class="paneles" id="paneles">
-        <article class="paso" id="hola" data-paso="0" aria-labelledby="titulo-hola">
-          <div class="cabeza"><span>Webhook · Cuando llegas</span><b>1 item</b></div>
-          <div class="cuerpo">
-            <h2 id="titulo-hola">Hola, soy Sergio</h2>
-            <p>Estudio Tecnología en Desarrollo de Software y me dedico a que las tareas repetitivas se hagan solas. Haz scroll: este flujo se ejecuta contigo.</p>
-<pre class="json json--siempre"><code>{
-  <span class="k">"nombre"</span>: <span class="s">"Sergio Andrés Ramírez Velandia"</span>,
-  <span class="k">"rol"</span>: <span class="s">"Automatización con n8n · Full-Stack"</span>,
-  <span class="k">"ciudad"</span>: <span class="s">"Bogotá"</span>,
-  <span class="k">"busca"</span>: <span class="s">"Contrato de aprendizaje"</span>
-}</code></pre>
-          </div>
-        </article>
-
-        <article class="paso paso--estrella" id="moss-nexus" data-paso="1" aria-labelledby="titulo-nexus">
-          <div class="cabeza"><span>Moss Nexus · nodo principal</span><b>3 items</b></div>
-          <div class="cuerpo">
-            <p class="insignia">Mi fuerte</p>
-            <h2 id="titulo-nexus" translate="no">Moss Nexus</h2>
-            <p>Flujos de n8n listos para copiar. Nueve de los trece, probados en una instancia real de n8n, con sus limitaciones escritas.</p>
-            <dl class="cifras">
-              <div><dt>plantillas</dt><dd data-dato="nexus.plantillas">13</dd></div>
-              <div><dt>probadas en n8n</dt><dd data-dato="nexus.probadas">9</dd></div>
-              <div><dt>versión estable</dt><dd data-dato="nexus.version">1.2.0</dd></div>
-            </dl>
-            <figure class="navegador">
-              <div class="barra-navegador" aria-hidden="true"><i></i><i></i><i></i><span>sergio-velandia.dev/Moss-Nexus/</span></div>
-              <div class="vista">
-                <img src="/assets/previews/moss-nexus-640.webp" srcset="/assets/previews/moss-nexus-640.webp 640w, /assets/previews/moss-nexus-1280.webp 1280w" sizes="(min-width: 56.25rem) 40vw, 92vw" width="1280" height="800" loading="lazy" decoding="async" alt="Portada de Moss Nexus: el titular «Del problema al flujo en minutos», un buscador de plantillas y las cifras 13 plantillas, 9 probadas en n8n, 7 categorías y 9 apps conectadas.">
-                <a class="abrir" href="/Moss-Nexus/">Abrir Moss Nexus</a>
-              </div>
-            </figure>
-          </div>
-        </article>
-
-        <article class="paso" id="moss" data-paso="2" aria-labelledby="titulo-moss">
-          <div class="cabeza"><span>Switch → Moss</span><b>1 item</b></div>
-          <div class="cuerpo">
-            <h2 id="titulo-moss" translate="no">Moss</h2>
-            <p>Mi jardín digital: guías, componentes en vivo, rutas de aprendizaje y una bitácora de lo que sale mal.</p>
-            <figure class="navegador">
-              <div class="barra-navegador" aria-hidden="true"><i></i><i></i><i></i><span>sergio-velandia.dev/Moss/</span></div>
-              <div class="vista">
-                <img src="/assets/previews/moss-640.webp" srcset="/assets/previews/moss-640.webp 640w, /assets/previews/moss-1280.webp 1280w" sizes="(min-width: 56.25rem) 40vw, 92vw" width="1280" height="800" loading="lazy" decoding="async" alt="Portada de Moss: «Tu jardín digital de código», un buscador y accesos a Rutas, Laboratorio, Manual, Bitácora, Proyectos y Herbario, junto a una gráfica del ritmo de crecimiento.">
-                <a class="abrir" href="/Moss/">Abrir Moss</a>
-              </div>
-            </figure>
-<pre class="json"><code>{ <span class="k">"versión"</span>: <span class="s" data-dato="moss.version" data-formato="&quot;{v}&quot;">"1.20.0"</span>, <span class="k">"estado"</span>: <span class="s" data-dato="moss.estado" data-formato="&quot;{v}&quot;">"estable"</span> }</code></pre>
-          </div>
-        </article>
-
-        <article class="paso" id="moss-taste" data-paso="3" aria-labelledby="titulo-taste">
-          <div class="cabeza"><span>Switch → Moss Taste</span><b>1 item</b></div>
-          <div class="cuerpo">
-            <h2 id="titulo-taste" translate="no">Moss Taste</h2>
-            <p>Recetario familiar con cuentas y Firestore. Te dice cuánto comprar y cuánto cuesta en COP para las porciones que vas a servir.</p>
-            <figure class="navegador">
-              <div class="barra-navegador" aria-hidden="true"><i></i><i></i><i></i><span>sergio-velandia.dev/Moss-Taste/</span></div>
-              <div class="vista">
-                <img src="/assets/previews/moss-taste-640.webp" srcset="/assets/previews/moss-taste-640.webp 640w, /assets/previews/moss-taste-1280.webp 1280w" sizes="(min-width: 56.25rem) 40vw, 92vw" width="1280" height="800" loading="lazy" decoding="async" alt="Portada de Moss Taste: «El recetario de la familia», con los botones Ver recetas y ¿Qué cocino hoy?, y tres recetas destacadas: ajiaco santafereño, arroz con leche y changua.">
-                <a class="abrir" href="/Moss-Taste/">Abrir Moss Taste</a>
-              </div>
-            </figure>
-<pre class="json"><code>{ <span class="k">"versión"</span>: <span class="s" data-dato="taste.version" data-formato="&quot;{v}&quot;">"1.1.1"</span>, <span class="k">"estado"</span>: <span class="s" data-dato="taste.estado" data-formato="&quot;{v}&quot;">"estable"</span> }</code></pre>
-          </div>
-        </article>
-
-        <article class="paso" id="portafolio" data-paso="4" aria-labelledby="titulo-portafolio">
-          <div class="cabeza"><span>Switch → Portafolio</span><b>1 item</b></div>
-          <div class="cuerpo">
-            <h2 id="titulo-portafolio">Portafolio</h2>
-            <p>Quién soy, qué he hecho y cómo contactarme, en español e inglés.</p>
-            <figure class="navegador">
-              <div class="barra-navegador" aria-hidden="true"><i></i><i></i><i></i><span>sergio-velandia.dev/mi-portafolio/</span></div>
-              <div class="vista">
-                <img src="/assets/previews/portafolio-640.webp" srcset="/assets/previews/portafolio-640.webp 640w, /assets/previews/portafolio-1280.webp 1280w" sizes="(min-width: 56.25rem) 40vw, 92vw" width="1280" height="800" loading="lazy" decoding="async" alt="Portada del portafolio: el nombre Sergio Velandia en letras grandes, «Desarrollador Web Full Stack» y los botones Contáctame, Descargar CV y Ver mi GitHub.">
-                <a class="abrir" href="/mi-portafolio/">Abrir el portafolio</a>
-              </div>
-            </figure>
-<pre class="json"><code>{ <span class="k">"versión"</span>: <span class="s" data-dato="portafolio.version" data-formato="&quot;{v}&quot;">"1.2.3"</span>, <span class="k">"estado"</span>: <span class="s" data-dato="portafolio.estado" data-formato="&quot;{v}&quot;">"en mantenimiento"</span> }</code></pre>
-          </div>
-        </article>
-
-        <article class="paso" id="hablemos" data-paso="5" aria-labelledby="titulo-hablemos">
-          <div class="cabeza"><span>Enviar correo · Hablemos</span><b>1 item</b></div>
-          <div class="cuerpo">
-            <h2 id="titulo-hablemos">¿Tu empresa todavía hace procesos a mano?</h2>
-            <p>Facturas que alguien copia a una hoja, alertas que nadie ve, reportes que se arman cada lunes. Cuéntame cuál y lo miramos.</p>
-<pre class="json json--siempre"><code>{
-  <span class="k">"para"</span>: <span class="s">"contacto@sergio-velandia.dev"</span>,
-  <span class="k">"linkedin"</span>: <span class="s">"/in/sergio-ramirezv"</span>,
-  <span class="k">"github"</span>: <span class="s">"Sergio-Velandia"</span>
-}</code></pre>
-            <div class="acciones">
-              <a class="boton boton--primario" href="mailto:contacto@sergio-velandia.dev">Escribirme</a>
-              <button class="boton" type="button" data-copiar="contacto@sergio-velandia.dev" hidden>Copiar correo</button>
-              <a class="boton" href="https://linkedin.com/in/sergio-ramirezv">LinkedIn</a>
-              <a class="boton" href="https://github.com/Sergio-Velandia">GitHub</a>
-            </div>
-            <p class="aviso-copia" role="status" aria-live="polite"></p>
-          </div>
-        </article>
-      </div>
-    </div>
+      <p class="aviso-copia" role="status" aria-live="polite"></p>
+      <ul class="redes" data-build>
+        <li><a class="boton" href="https://github.com/Sergio-Velandia">GitHub</a></li>
+        <li><a class="boton" href="https://linkedin.com/in/sergio-ramirezv">LinkedIn</a></li>
+      </ul>
+    </section>
   </main>
 
   <footer class="pie">
-    <nav aria-label="Los cuatro proyectos">
-      <ul>
-        <li><a href="/Moss-Nexus/" translate="no">Moss Nexus</a></li>
-        <li><a href="/Moss/" translate="no">Moss</a></li>
-        <li><a href="/Moss-Taste/" translate="no">Moss Taste</a></li>
-        <li><a href="/mi-portafolio/">Portafolio</a></li>
-      </ul>
-    </nav>
-    <p>Hecho en Bogotá · <a href="mailto:contacto@sergio-velandia.dev">contacto@sergio-velandia.dev</a></p>
+    <p>Hecho en Bogotá · sergio-velandia.dev</p>
   </footer>
 </body>
 </html>
