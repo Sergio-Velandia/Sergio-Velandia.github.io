@@ -53,8 +53,23 @@
   var hechas = new Set();
   var corrida = null; // { ctrl, i }: la única corrida en marcha
   var finalAnunciado = false;
+  // Cada «Repetir» abre una generación nueva: lo que termine una corrida vieja se ignora.
+  var generacion = 0;
+  var reducido = matchMedia("(prefers-reduced-motion: reduce)");
+  var CLAVE_SESION = "hub-swarm-escenas";
 
-  function variable(nombre) { return getComputedStyle(raiz).getPropertyValue(nombre).trim(); }
+  /* ---------- Sesión: lo ya visto en esta pestaña aparece completo al recargar ---------- */
+
+  function leerSesion() {
+    try { return JSON.parse(sessionStorage.getItem(CLAVE_SESION) || "[]"); } catch (e) { return []; }
+  }
+  function guardarSesion() {
+    try { sessionStorage.setItem(CLAVE_SESION, JSON.stringify(Array.from(hechas))); } catch (e) { /* sin sesión, sin problema */ }
+  }
+  function borrarSesion() {
+    try { sessionStorage.removeItem(CLAVE_SESION); } catch (e) { /* idem */ }
+  }
+
   function errorAbortado() { var e = new Error("abortado"); e.name = "AbortError"; return e; }
   function esAbortado(e) { return e && e.name === "AbortError"; }
 
@@ -88,8 +103,9 @@
     agentes.forEach(function (a) { a.el.remove(); });
     agentes = [];
     var x = innerWidth / 2, y = scrollY + innerHeight / 2;
+    var estilo = getComputedStyle(raiz); // una sola lectura de estilo para todos los colores
     for (var i = 0; i < cantidadAgentes(); i++) {
-      var color = variable(COLORES[i]);
+      var color = estilo.getPropertyValue(COLORES[i]).trim();
       var el = document.createElement("div");
       el.className = "agente";
       el.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 1L6 14L8.5 8.5L14 6L1 1Z" fill="' + color + '" stroke="#0b0d12"/></svg>' +
@@ -145,24 +161,37 @@
     [].forEach.call(overlay.querySelectorAll('[data-obra="' + i + '"]'), function (n) { n.remove(); });
   }
 
-  // El texto real se queda en el DOM (transparente, así el lector de pantalla lo lee entero y el
-  // diseño no salta) y encima se escribe una copia oculta para la asistencia, con el cursor en ::after.
-  function escribir(el, signal) {
+  // El texto real se queda en el DOM (transparente, así el lector de pantalla lo lee entero) y encima
+  // va una copia oculta para la asistencia. La copia trae el texto completo, un span por carácter, y
+  // solo cambia su opacidad: ningún carácter cambia de sitio, así que no hay saltos de diseño (CLS 0).
+  // El cursor es el ::after del último carácter revelado: aparece uno nuevo en cada paso, no se mueve.
+  function escribir(el, color, signal) {
     var texto = el.textContent;
-    var paso = Math.min(PASO_TECLEO, TECLEO_MAXIMO / Math.max(1, texto.length));
-    el.style.setProperty("--tecleo-color", getComputedStyle(el).color);
+    var letras = Array.from(texto);
+    var paso = Math.min(PASO_TECLEO, TECLEO_MAXIMO / Math.max(1, letras.length));
+    el.style.setProperty("--tecleo-color", color);
     var copia = document.createElement("span");
     copia.className = "tecleo";
     copia.setAttribute("aria-hidden", "true");
+    var spans = letras.map(function (letra) {
+      var s = document.createElement("span");
+      s.className = "letra";
+      s.textContent = letra;
+      copia.appendChild(s);
+      return s;
+    });
     el.appendChild(copia);
     el.classList.add("escribiendo", "hecho");
     var inicio = performance.now();
+    var mostradas = 0;
     return new Promise(function (resolver, rechazar) {
       var id = 0;
       function avanzar() {
-        var n = Math.min(texto.length, Math.floor((performance.now() - inicio) / paso) + 1);
-        copia.textContent = texto.slice(0, n);
-        if (n >= texto.length) { terminarElemento(el); resolver(); return; }
+        var n = Math.min(spans.length, Math.floor((performance.now() - inicio) / paso) + 1);
+        if (mostradas) spans[mostradas - 1].classList.remove("cursor");
+        for (; mostradas < n; mostradas++) spans[mostradas].classList.add("vista");
+        if (n >= spans.length) { terminarElemento(el); resolver(); return; }
+        spans[n - 1].classList.add("cursor");
         id = setTimeout(avanzar, paso);
       }
       signal.addEventListener("abort", function () { clearTimeout(id); rechazar(errorAbortado()); }, { once: true });
@@ -170,12 +199,13 @@
     });
   }
 
-  function construirElemento(el, agente, i, retraso, signal) {
+  // m: medidas tomadas al empezar la escena (posición en la página, tamaño y color del texto).
+  function construirElemento(el, m, agente, i, retraso, signal) {
     var caja, medida;
     return esperar(retraso, signal)
       .then(function () {
-        var r = el.getBoundingClientRect();
-        var x = r.left + scrollX, y = r.top + scrollY;
+        var r = { width: m.w, height: m.h };
+        var x = m.x, y = m.y;
         agente.el.classList.remove("quieto");
         mover(agente, x + r.width * 0.7, y + Math.min(r.height * 0.5, 40));
         caja = document.createElement("div");
@@ -196,7 +226,7 @@
         return esperar(200, signal);
       })
       .then(function () {
-        if (el.hasAttribute("data-type")) return escribir(el, signal);
+        if (m.color) return escribir(el, m.color, signal);
         terminarElemento(el);
       })
       .then(function () { return esperar(150, signal); })
@@ -213,23 +243,33 @@
     escenas[i].classList.add("hecha");
     hechas.add(i);
     limpiarObra(i);
+    guardarSesion();
   }
 
   function construirEscena(i) {
     if (corrida) corrida.ctrl.abort(); // una escena a la vez: la anterior termina al instante
     var ctrl = new AbortController();
+    var gen = generacion;
     corrida = { ctrl: ctrl, i: i };
     escenas[i].classList.add("construyendo");
     actualizarHud();
 
     var separacion = i === 0 ? SEPARACION_INICIO : SEPARACION_ESCENA;
-    var trabajos = elementosDe(escenas[i]).map(function (el, k) {
-      return construirElemento(el, agentes[k % agentes.length], i, k * separacion, ctrl.signal);
+    var elementos = elementosDe(escenas[i]);
+    // Todas las lecturas de diseño de la escena, juntas y antes de cambiar nada: un solo cálculo de
+    // diseño en vez de uno por pieza. Valen hasta el final porque construir no mueve nada (CLS 0).
+    var medidas = elementos.map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, color: el.hasAttribute("data-type") ? getComputedStyle(el).color : null };
+    });
+    var trabajos = elementos.map(function (el, k) {
+      return construirElemento(el, medidas[k], agentes[k % agentes.length], i, k * separacion, ctrl.signal);
     });
     // Tope de duración: si algo se alarga, lo que falte aparece de una vez.
     esperar(i === 0 ? PRESUPUESTO_INICIO : PRESUPUESTO_ESCENA, ctrl.signal).then(function () { ctrl.abort(); }, function () {});
 
     return Promise.all(trabajos).catch(function (e) { if (!esAbortado(e)) throw e; }).then(function () {
+      if (gen !== generacion) return; // la corrida era de antes de «Repetir»
       completarEscena(i);
       if (corrida && corrida.ctrl === ctrl) {
         corrida = null;
@@ -282,8 +322,10 @@
   }
 
   function reiniciarEscenas() {
+    generacion++;
     if (corrida) { corrida.ctrl.abort(); corrida = null; }
     hechas.clear();
+    borrarSesion();
     finalAnunciado = false;
     anuncio.textContent = "";
     if (overlay) overlay.textContent = "";
@@ -337,12 +379,70 @@
     medir();
   }
 
+  /* ---------- Atajos, foco y tamaño ---------- */
+
+  // Si el foco del teclado cae en una escena sin construir, esa escena (y las de arriba) aparecen
+  // al instante: el enlace funciona siempre y el foco nunca queda sobre algo invisible.
+  function alEnfocar(e) {
+    var escena = e.target.closest && e.target.closest(".escena[data-escena]");
+    if (!escena) return;
+    var i = +escena.dataset.escena;
+    if (hechas.has(i)) return;
+    for (var j = 0; j <= i; j++) {
+      if (hechas.has(j)) continue;
+      if (corrida && corrida.i === j) { corrida.ctrl.abort(); corrida = null; }
+      completarEscena(j);
+    }
+    if (hechas.size === TOTAL) final();
+    actualizarHud();
+  }
+
+  // Si cambia el ancho durante una construcción, esa escena termina al instante (las medidas ya
+  // no valen). Los cambios solo de alto, como la barra del navegador en celular, no cuentan.
+  var anchoPrevio = innerWidth;
+  function alRedimensionar() {
+    if (innerWidth === anchoPrevio) return;
+    var cruzaCelular = (anchoPrevio < 600) !== (innerWidth < 600);
+    anchoPrevio = innerWidth;
+    if (corrida) { var i = corrida.i; corrida.ctrl.abort(); corrida = null; completarEscena(i); }
+    if (hechas.size === TOTAL) return;
+    if (cruzaCelular) crearAgentes();
+    var ultima = -1;
+    hechas.forEach(function (k) { ultima = Math.max(ultima, k); });
+    if (ultima >= 0) estacionar(ultima);
+    actualizarHud();
+    siguiente();
+  }
+
+  // Movimiento reducido: todo construido, sin agentes, con la línea llena y sin HUD.
+  function quedarseQuieto() {
+    generacion++;
+    if (corrida) { corrida.ctrl.abort(); corrida = null; }
+    escenas.forEach(function (_, i) { completarEscena(i); });
+    agentes.forEach(function (a) { a.el.remove(); });
+    agentes = [];
+    if (overlay) overlay.textContent = "";
+    hud.hidden = true;
+  }
+
   /* ---------- Arranque ---------- */
 
   function iniciar() {
+    if (reducido.matches) { quedarseQuieto(); return; }
+    reducido.addEventListener("change", function () { if (reducido.matches) quedarseQuieto(); });
+
     crearOverlay();
-    crearAgentes();
     hud.hidden = false;
+    document.addEventListener("focusin", alEnfocar);
+    addEventListener("resize", alRedimensionar, { passive: true });
+    // Esc construye todo lo que falta. No se cuela si alguien escribe en un campo (aquí no hay).
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && hechas.size < TOTAL) mostrarTodo();
+    });
+
+    // Lo ya construido en esta pestaña aparece completo, sin agentes.
+    leerSesion().forEach(function (i) { if (escenas[i]) completarEscena(i); });
+    crearAgentes();
 
     botonTodo.addEventListener("click", mostrarTodo);
     botonRepetir.addEventListener("click", function () {
@@ -364,7 +464,9 @@
 
     new ResizeObserver(medirDocumento).observe(document.body);
     respaldoConector();
-    construirEscena(0);
+    if (hechas.size === TOTAL) { agentes.forEach(function (a) { a.el.classList.add("fuera"); }); finalAnunciado = true; actualizarHud(); }
+    else if (!hechas.has(0)) construirEscena(0);
+    else { var ultima = 0; hechas.forEach(function (k) { ultima = Math.max(ultima, k); }); estacionar(ultima); actualizarHud(); }
   }
 
   try {

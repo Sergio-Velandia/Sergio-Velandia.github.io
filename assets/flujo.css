@@ -204,11 +204,14 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 
 /* ---------- Construcción: solo con .js (el <head> la pone si hay JavaScript) ---------- */
 
-.js [data-build] { transition: opacity 250ms linear; }
-.js [data-build]:not(.hecho) { opacity: 0; }
-.js .escena:not(.hecha) .nodo-flujo { border-color: var(--nodo-borde); background: var(--nodo-caja); color: var(--texto-2); }
-.js .escena:not(.hecha) .nodo-flujo::after { opacity: 0; }
-.js .escena.construyendo .nodo-flujo { border-color: var(--oro); }
+/* Con movimiento reducido no se oculta nada: el flujo aparece ya ejecutado. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-build] { transition: opacity 250ms linear; }
+  .js [data-build]:not(.hecho) { opacity: 0; }
+  .js .escena:not(.hecha) .nodo-flujo { border-color: var(--nodo-borde); background: var(--nodo-caja); color: var(--texto-2); }
+  .js .escena:not(.hecha) .nodo-flujo::after { opacity: 0; }
+  .js .escena.construyendo .nodo-flujo { border-color: var(--oro); }
+}
 
 /* Línea conectora: su llenado sigue al scroll (sí se arrastra, al revés que las escenas).
    Se llena cuando la línea de disparo —el 65 % de la pantalla, la misma de las escenas— pasa por
@@ -226,11 +229,15 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 }
 @keyframes llenar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
-/* Tecleo: el texto real queda transparente (el lector de pantalla lo lee entero, el diseño no salta)
-   y encima se escribe una copia oculta para la asistencia, con el cursor en ::after. */
+/* Tecleo: el texto real queda transparente (el lector de pantalla lo lee entero) y encima va una copia
+   oculta para la asistencia con el texto completo, letra por letra. Solo cambia la opacidad de cada
+   letra: nada se mueve, así que no hay saltos de diseño. El cursor es el ::after de la última letra. */
 .escribiendo { position: relative; color: transparent !important; }
 .tecleo { position: absolute; inset: 0; color: var(--tecleo-color); pointer-events: none; }
-.tecleo::after { content: "|"; margin-left: 0.04em; color: var(--oro-2); font-weight: 400; }
+.tecleo .letra { opacity: 0; }
+.tecleo .letra.vista { opacity: 1; }
+.tecleo .cursor { position: relative; }
+.tecleo .cursor::after { content: ""; position: absolute; top: 0.12em; right: -0.08em; width: 2px; height: 0.95em; background: var(--oro-2); }
 
 /* El overlay cubre el documento, no la ventana: hay scroll. */
 .overlay { position: absolute; top: 0; left: 0; z-index: 20; width: 100%; overflow: hidden; pointer-events: none; }
@@ -246,7 +253,7 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 /* HUD: una píldora fija abajo, en lenguaje de n8n. No roba el foco. */
 .hud {
   position: fixed; right: 0; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 0; z-index: 25;
-  display: flex; align-items: center; gap: 0.6rem; width: max-content; max-width: calc(100% - 2rem); margin: 0 auto;
+  display: flex; align-items: center; gap: 0.6rem; width: min(27rem, calc(100% - 2rem)); margin: 0 auto;  /* ancho fijo: al cambiar el texto no se recentra */
   padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 1px solid var(--linea); border-radius: 999px;
   background: rgb(19 22 30 / 0.95); box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
   color: var(--texto-2); font: 400 0.8rem var(--mono);
@@ -254,7 +261,7 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 .hud[hidden] { display: none; }
 .hud__punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); }
 .hud.completo .hud__punto { background: var(--ok); }
-.hud__texto { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hud__texto { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hud button { flex: none; min-height: 36px; padding: 0.3rem 0.85rem; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel-2); color: var(--texto); font: 500 0.8rem var(--sans); cursor: pointer; touch-action: manipulation; }
 .hud button:hover { border-color: var(--oro); }
 .hud button[hidden] { display: none; }
@@ -275,4 +282,10 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 
 @media (forced-colors: active) {
   .nodo-flujo { border-color: CanvasText; }
+  .escribiendo { color: CanvasText !important; }
+  .tecleo { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay, .agente { display: none; }
 }
