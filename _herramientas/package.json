@@ -4,9 +4,7 @@
   "description": "Herramientas del hub: no forman parte de la página ni se compilan. Se corren a mano desde la raíz del repo.",
   "type": "module",
   "scripts": {
-    "capturas": "node capturas.mjs",
-    "grafo": "node grafo.mjs",
-    "datos": "node datos.mjs"
+    "capturas": "node capturas.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.0",
