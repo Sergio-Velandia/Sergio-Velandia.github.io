@@ -380,25 +380,35 @@ h1 { margin-top: 0.4rem; font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display);
 
 /* El overlay cubre el documento, no la ventana: hay scroll. Las cajas llevan el color de su escena. */
 .overlay { position: absolute; top: 0; left: 0; z-index: 20; width: 100%; overflow: hidden; pointer-events: none; }
-.caja-obra {
-  position: absolute;
-  border: 1.5px solid var(--acento, var(--oro));
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--acento, var(--oro)) 8%, transparent);
-  transform: scale(0);
-  transform-origin: 0 0;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.caja-obra.abierta { transform: scale(1); }
-/* Tiradores de selección en dos esquinas, como en un editor de diseño */
-.caja-obra::before,
-.caja-obra::after { content: ""; position: absolute; width: 7px; height: 7px; border: 1.5px solid var(--acento, var(--oro)); background: var(--fondo); }
-.caja-obra::before { top: -4px; left: -4px; }
-.caja-obra::after { right: -4px; bottom: -4px; }
+/* Cuadro de selección arrastrado, como en un editor de diseño. Todo crece con transform (CLS 0):
+   el relleno escala desde la esquina, los bordes se estiran y los de la derecha y abajo viajan con
+   la punta del cursor, con su misma duración y curva. Al soltar aparecen los ocho tiradores. */
+.caja-obra { position: absolute; --borde-caja: 1.5px; }
+.caja-obra > span { position: absolute; top: 0; left: 0; transition: transform var(--arrastre, 560ms) var(--curva-arrastre, ease-in-out), opacity 160ms linear; }
+.caja__relleno { width: 100%; height: 100%; background: color-mix(in srgb, var(--acento, var(--oro)) 9%, transparent); transform: scale(0); transform-origin: 0 0; }
+.caja__borde { background: var(--acento, var(--oro)); transform-origin: 0 0; }
+/* Mismas funciones en el estado inicial y el final: así se interpolan en línea recta y los bordes
+   van pegados al relleno y al cursor en todo el trayecto. */
+.caja__borde--arriba { width: 100%; height: var(--borde-caja); transform: scaleX(0); }
+.caja__borde--izq { width: var(--borde-caja); height: 100%; transform: scaleY(0); }
+.caja__borde--der { width: var(--borde-caja); height: 100%; transform: translateX(0) scaleY(0); }
+.caja__borde--abajo { width: 100%; height: var(--borde-caja); transform: translateY(0) scaleX(0); }
+.arrastrando .caja__relleno { transform: scale(1); }
+.arrastrando .caja__borde--arriba { transform: scaleX(1); }
+.arrastrando .caja__borde--izq { transform: scaleY(1); }
+.arrastrando .caja__borde--der { transform: translateX(calc(var(--w) - var(--borde-caja))) scaleY(1); }
+.arrastrando .caja__borde--abajo { transform: translateY(calc(var(--h) - var(--borde-caja))) scaleX(1); }
+.tirador { width: 8px; height: 8px; margin: -4px 0 0 -4px; border: 1.5px solid var(--acento, var(--oro)); background: var(--fondo); opacity: 0; }
+.t1 { left: 0; } .t2 { left: 50%; } .t3 { left: 100%; }
+.t4 { left: 100%; top: 50%; } .t6 { left: 50%; top: 100%; } .t7 { left: 0; top: 100%; } .t8 { left: 0; top: 50%; }
+.seleccionada .tirador { opacity: 1; }
+/* El tirador de la esquina inferior derecha sale de la esquina superior izquierda pegado al cursor */
+.caja-obra > .t5 { opacity: 1; transform: translate(calc(var(--w) * -1), calc(var(--h) * -1)); top: 100%; left: 100%; }
+.arrastrando > .t5 { transform: translate(0, 0); }
 .medida { position: absolute; padding: 1px 5px; border-radius: 3px; background: var(--acento, var(--oro)); color: var(--tinta); font: 600 10px/1.4 var(--mono); white-space: nowrap; opacity: 0; transition: opacity 150ms linear; }
 .medida.visible { opacity: 1; }
-.agente { position: absolute; top: 0; left: 0; transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms linear; }
-.agente svg { display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6)); }
+.agente { position: absolute; top: 0; left: 0; z-index: 1; transition-property: transform, opacity; transition-duration: 650ms, 300ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), linear; }
+.agente svg { display: block; width: 18px; height: 18px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6)); }
 .agente__nombre { position: absolute; top: 14px; left: 12px; padding: 2px 6px; border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.45); color: var(--tinta); font: 600 10px/1.4 var(--mono); white-space: nowrap; transition: opacity 200ms linear; }
 .agente.fuera { opacity: 0; }
 

@@ -36,10 +36,17 @@
   var COLORES = ["--n8n", "--taste", "--ok", "--oro", "--texto", "--nexus", "--moss", "--oro-2", "--texto-2", "--taste", "--ok", "--n8n"];
   var AGENTES_ESCRITORIO = 12;
   var AGENTES_CELULAR = 5;
-  var PRESUPUESTO_INICIO = 2500;
-  var PRESUPUESTO_ESCENA = 1500;
-  var SEPARACION_INICIO = 250;
-  var SEPARACION_ESCENA = 80;  // ~10 piezas por escena: el último arranca a los 0,8 s
+  // Cada pieza: el cursor vuela a la esquina, arrastra el cuadro de selección hasta la esquina opuesta
+  // y la pieza aparece dentro. En celular, algo más ágil porque cada agente arma dos piezas.
+  var VUELO = 560, VUELO_CELULAR = 460;
+  var ARRASTRE = 560, ARRASTRE_CELULAR = 460;
+  var RETIRO = 260;                 // el cuadro se queda un momento sobre la pieza terminada
+  var CURVA_VUELO = "cubic-bezier(0.22, 1, 0.36, 1)";
+  var CURVA_ARRASTRE = "cubic-bezier(0.45, 0, 0.25, 1)";  // la misma para el cursor y el cuadro
+  var PRESUPUESTO_INICIO = 4000;
+  var PRESUPUESTO_ESCENA = 3600;
+  var SEPARACION_INICIO = 380;
+  var SEPARACION_ESCENA = 140;
   var TECLEO_MAXIMO = 600;
   var PASO_TECLEO = 18;
 
@@ -120,10 +127,38 @@
     }
   }
 
-  function mover(agente, x, y) {
+  function celular() { return innerWidth < 600; }
+
+  // ms y curva son opcionales: por defecto, un traslado tranquilo.
+  function mover(agente, x, y, ms, curva) {
     agente.x = x;
     agente.y = y;
+    agente.el.style.transitionDuration = (ms || 650) + "ms, 300ms";
+    agente.el.style.transitionTimingFunction = (curva || CURVA_VUELO) + ", linear";
     agente.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+  }
+
+  // Dos cuadros de animación: el cuadro de selección ya está en la página antes de empezar a crecer.
+  function dosCuadros(signal) {
+    return new Promise(function (resolver, rechazar) {
+      if (signal.aborted) return rechazar(errorAbortado());
+      requestAnimationFrame(function () { requestAnimationFrame(resolver); });
+    });
+  }
+
+  // Cuadro de selección: relleno y cuatro bordes que crecen con transform (sin saltos de diseño) y
+  // ocho tiradores. El de la esquina inferior derecha viaja pegado a la punta del cursor.
+  function crearCaja(m, i, acento, ms) {
+    var caja = document.createElement("div");
+    caja.className = "caja-obra";
+    caja.dataset.obra = i;
+    caja.style.cssText = "left:" + m.x + "px;top:" + m.y + "px;width:" + m.w + "px;height:" + m.h + "px;--w:" + m.w + "px;--h:" + m.h + "px;--acento:" + acento + ";--arrastre:" + ms + "ms;--curva-arrastre:" + CURVA_ARRASTRE;
+    caja.innerHTML = '<span class="caja__relleno"></span>' +
+      '<span class="caja__borde caja__borde--arriba"></span><span class="caja__borde caja__borde--izq"></span>' +
+      '<span class="caja__borde caja__borde--der"></span><span class="caja__borde caja__borde--abajo"></span>' +
+      '<span class="tirador t1"></span><span class="tirador t2"></span><span class="tirador t3"></span><span class="tirador t4"></span>' +
+      '<span class="tirador t6"></span><span class="tirador t7"></span><span class="tirador t8"></span><span class="tirador t5"></span>';
+    return caja;
   }
 
   // Entre escenas, los agentes esperan quietos a un lado de la última escena construida.
@@ -203,36 +238,38 @@
   }
 
   // m: medidas tomadas al empezar la escena (posición en la página, tamaño y color del texto).
-  function construirElemento(el, m, agente, i, retraso, signal, acento) {
+  // Como en un editor de diseño: el cursor va a la esquina superior izquierda, arrastra hasta la
+  // inferior derecha mientras el cuadro de selección crece pegado a su punta, y la pieza aparece.
+  function construirElemento(el, m, agente, i, signal, acento) {
+    var vuelo = celular() ? VUELO_CELULAR : VUELO;
+    var arrastre = celular() ? ARRASTRE_CELULAR : ARRASTRE;
     var caja, medida;
-    return esperar(retraso, signal)
+    agente.el.classList.remove("quieto");
+    mover(agente, m.x, m.y, vuelo, CURVA_VUELO);
+    return esperar(vuelo, signal)
       .then(function () {
-        var r = { width: m.w, height: m.h };
-        var x = m.x, y = m.y;
-        agente.el.classList.remove("quieto");
-        mover(agente, x + r.width * 0.7, y + Math.min(r.height * 0.5, 40));
-        caja = document.createElement("div");
-        caja.className = "caja-obra";
-        caja.dataset.obra = i;
-        caja.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + r.width + "px;height:" + r.height + "px;--acento:" + acento;
+        caja = crearCaja(m, i, acento, arrastre);
         medida = document.createElement("span");
         medida.className = "medida";
         medida.dataset.obra = i;
-        medida.textContent = Math.round(r.width) + " × " + Math.round(r.height);
-        medida.style.cssText = "left:" + x + "px;top:" + (y + r.height + 4) + "px;--acento:" + acento;
-        return esperar(200, signal);
-      })
-      .then(function () {
+        medida.textContent = Math.round(m.w) + " × " + Math.round(m.h);
+        medida.style.cssText = "left:" + m.x + "px;top:" + (m.y + m.h + 6) + "px;--acento:" + acento;
         overlay.appendChild(caja);
         overlay.appendChild(medida);
-        requestAnimationFrame(function () { caja.classList.add("abierta"); medida.classList.add("visible"); });
-        return esperar(200, signal);
+        return dosCuadros(signal);
       })
       .then(function () {
+        caja.classList.add("arrastrando");
+        mover(agente, m.x + m.w, m.y + m.h, arrastre, CURVA_ARRASTRE);
+        return esperar(arrastre, signal);
+      })
+      .then(function () {
+        caja.classList.add("seleccionada");
+        medida.classList.add("visible");
         if (m.color) return escribir(el, m.color, signal);
         terminarElemento(el);
       })
-      .then(function () { return esperar(150, signal); })
+      .then(function () { return esperar(RETIRO, signal); })
       .then(function () { caja.remove(); medida.remove(); });
   }
 
@@ -267,14 +304,25 @@
     });
     var acento = getComputedStyle(escenas[i]).getPropertyValue("--acento").trim();
     hud.style.setProperty("--hud-acento", acento);
-    var trabajos = elementos.map(function (el, k) {
-      return construirElemento(el, medidas[k], agentes[k % agentes.length], i, k * separacion, ctrl.signal, acento);
+    // Cada agente arma sus piezas de una en una, en el orden de la escena (en celular, cinco agentes
+    // para unas diez piezas: dos cada uno). Ninguna pieza empieza antes de su turno.
+    var t0 = performance.now();
+    var colas = agentes.map(function () { return []; });
+    elementos.forEach(function (_, k) { colas[k % agentes.length].push(k); });
+    var trabajos = colas.map(function (cola, a) {
+      return cola.reduce(function (anterior, k) {
+        return anterior.then(function () {
+          return esperar(Math.max(0, t0 + k * separacion - performance.now()), ctrl.signal);
+        }).then(function () {
+          return construirElemento(elementos[k], medidas[k], agentes[a], i, ctrl.signal, acento);
+        });
+      }, Promise.resolve());
     });
     // Los agentes que no tienen pieza propia revisan la obra: se reparten sobre la escena.
     var marco = medidas[0];
     for (var a = elementos.length; a < agentes.length; a++) {
       var t = (a - elementos.length + 1) / (agentes.length - elementos.length + 1);
-      mover(agentes[a], marco.x + marco.w * (0.15 + 0.7 * t), marco.y + marco.h * (0.25 + 0.5 * ((a * 37) % 10) / 10));
+      mover(agentes[a], marco.x + marco.w * (0.15 + 0.7 * t), marco.y + marco.h * (0.25 + 0.5 * ((a * 37) % 10) / 10), 900);
       agentes[a].el.classList.remove("quieto");
     }
     // Tope de duración: si algo se alarga, lo que falte aparece de una vez.
