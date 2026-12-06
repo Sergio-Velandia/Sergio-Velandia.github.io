@@ -12,7 +12,7 @@ Rediseño: el hub es una página larga que se construye mientras bajas, como un 
 
 ### Añadido
 - **Seis escenas**, una por nodo: el inicio, Moss Nexus (más grande y con el acento de n8n), Moss, Moss Taste, el portafolio y el cierre, unidas por una **línea conectora** que se llena con el scroll.
-- **El swarm**: doce cursores con nombre de nodo real de n8n (Webhook, AI Agent, Code, HTTP Request, Set, IF, Merge, Switch, Schedule Trigger, Google Sheets, Gmail y Wait; cinco en celular) construyen cada escena cuando entra en pantalla, en unas diez piezas, con cajas de medidas y tiradores, tecleo y fundido. Entre escenas esperan quietos a un lado; al terminar se agrupan y se desvanecen.
+- **El swarm**: doce cursores con nombre de nodo real de n8n (Webhook, AI Agent, Code, HTTP Request, Set, IF, Merge, Switch, Schedule Trigger, Google Sheets, Gmail y Wait; cinco en celular) construyen cada escena cuando entra en pantalla, en unas diez piezas: cada cursor arrastra un cuadro de selección que crece pegado a su punta, con sus ocho tiradores y la medida, y la pieza aparece dentro con tecleo o fundido. Entre escenas esperan quietos a un lado; al terminar se agrupan y se desvanecen.
 - **Cada proyecto con su color**, tomado del tema oscuro de su propio sitio, en el halo, el nodo de la línea, el icono y el botón; la línea conectora cambia de color en cada tramo.
 - **Tarjetas con forma de nodo de n8n**: cabecera con icono, petición y «✓ Ejecutado · 1 item», y la vista previa en un marco de navegador.
 - Más profundidad: tres niveles de superficie, sombras de dos capas y la cuadrícula de puntos del lienzo de n8n de fondo.

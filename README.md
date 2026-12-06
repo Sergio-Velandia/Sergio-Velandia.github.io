@@ -75,8 +75,12 @@ ocultan las piezas que el swarm va a construir.
 - **Una escena a la vez.** Si llega una nueva mientras otra se construye, la anterior termina al
   instante. Las que quedaron atrás sin construir (por un salto, la tecla Fin o un ancla) aparecen
   completas al instante.
-- **Duración.** El inicio tarda hasta 2,5 s y cada escena hasta 1,5 s; un texto largo se teclea en
-  unos 600 ms. Cada escena se arma en unas diez piezas; los agentes sin pieza propia recorren la obra.
+- **Cómo se arma cada pieza.** Como en un editor de diseño: el cursor va a la esquina superior
+  izquierda, arrastra en diagonal y el cuadro de selección crece pegado a su punta; al soltar
+  aparecen los ocho tiradores, la medida y la pieza. Cada escena se arma en unas diez piezas; los
+  agentes sin pieza propia recorren la obra.
+- **Duración.** El inicio tarda hasta 4 s y cada escena hasta 3,6 s; un texto largo se teclea en unos
+  600 ms. Si algo se alarga, lo que falte aparece de una vez.
 - **La línea conectora sí sigue el scroll**, con `animation-timeline: view()`, y se llena cuando la
   misma línea del 65 % pasa por cada nodo. Sin soporte, la mueve un `requestAnimationFrame` que solo
   se pide tras un scroll.
