@@ -30,13 +30,16 @@
 
   /* ---------- Constantes ---------- */
 
-  var NOMBRES = ["Webhook", "AI Agent", "Code", "HTTP Request", "Set"];
-  // Colores de la paleta del hub; el primero es el rosa de n8n.
-  var COLORES = ["--n8n", "--oro", "--ok", "--texto", "--texto-2"];
+  // Nodos reales de n8n. En celular van los cinco primeros.
+  var NOMBRES = ["Webhook", "AI Agent", "Code", "HTTP Request", "Set", "IF", "Merge", "Switch", "Schedule Trigger", "Google Sheets", "Gmail", "Wait"];
+  // Colores de la paleta del hub y de los proyectos; el primero es el rosa de n8n.
+  var COLORES = ["--n8n", "--taste", "--ok", "--oro", "--texto", "--nexus", "--moss", "--oro-2", "--texto-2", "--taste", "--ok", "--n8n"];
+  var AGENTES_ESCRITORIO = 12;
+  var AGENTES_CELULAR = 5;
   var PRESUPUESTO_INICIO = 2500;
   var PRESUPUESTO_ESCENA = 1500;
-  var SEPARACION_INICIO = 300;
-  var SEPARACION_ESCENA = 150;
+  var SEPARACION_INICIO = 250;
+  var SEPARACION_ESCENA = 80;  // ~10 piezas por escena: el último arranca a los 0,8 s
   var TECLEO_MAXIMO = 600;
   var PASO_TECLEO = 18;
 
@@ -97,7 +100,7 @@
     if (overlay) overlay.style.height = document.documentElement.scrollHeight + "px";
   }
 
-  function cantidadAgentes() { return innerWidth < 600 ? 3 : NOMBRES.length; }
+  function cantidadAgentes() { return innerWidth < 600 ? AGENTES_CELULAR : AGENTES_ESCRITORIO; }
 
   function crearAgentes() {
     agentes.forEach(function (a) { a.el.remove(); });
@@ -200,7 +203,7 @@
   }
 
   // m: medidas tomadas al empezar la escena (posición en la página, tamaño y color del texto).
-  function construirElemento(el, m, agente, i, retraso, signal) {
+  function construirElemento(el, m, agente, i, retraso, signal, acento) {
     var caja, medida;
     return esperar(retraso, signal)
       .then(function () {
@@ -211,12 +214,12 @@
         caja = document.createElement("div");
         caja.className = "caja-obra";
         caja.dataset.obra = i;
-        caja.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + r.width + "px;height:" + r.height + "px";
+        caja.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + r.width + "px;height:" + r.height + "px;--acento:" + acento;
         medida = document.createElement("span");
         medida.className = "medida";
         medida.dataset.obra = i;
         medida.textContent = Math.round(r.width) + " × " + Math.round(r.height);
-        medida.style.cssText = "left:" + x + "px;top:" + (y + r.height + 4) + "px";
+        medida.style.cssText = "left:" + x + "px;top:" + (y + r.height + 4) + "px;--acento:" + acento;
         return esperar(200, signal);
       })
       .then(function () {
@@ -262,9 +265,18 @@
       var r = el.getBoundingClientRect();
       return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, color: el.hasAttribute("data-type") ? getComputedStyle(el).color : null };
     });
+    var acento = getComputedStyle(escenas[i]).getPropertyValue("--acento").trim();
+    hud.style.setProperty("--hud-acento", acento);
     var trabajos = elementos.map(function (el, k) {
-      return construirElemento(el, medidas[k], agentes[k % agentes.length], i, k * separacion, ctrl.signal);
+      return construirElemento(el, medidas[k], agentes[k % agentes.length], i, k * separacion, ctrl.signal, acento);
     });
+    // Los agentes que no tienen pieza propia revisan la obra: se reparten sobre la escena.
+    var marco = medidas[0];
+    for (var a = elementos.length; a < agentes.length; a++) {
+      var t = (a - elementos.length + 1) / (agentes.length - elementos.length + 1);
+      mover(agentes[a], marco.x + marco.w * (0.15 + 0.7 * t), marco.y + marco.h * (0.25 + 0.5 * ((a * 37) % 10) / 10));
+      agentes[a].el.classList.remove("quieto");
+    }
     // Tope de duración: si algo se alarga, lo que falte aparece de una vez.
     esperar(i === 0 ? PRESUPUESTO_INICIO : PRESUPUESTO_ESCENA, ctrl.signal).then(function () { ctrl.abort(); }, function () {});
 
