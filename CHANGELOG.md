@@ -12,7 +12,10 @@ Rediseño: el hub es una página larga que se construye mientras bajas, como un 
 
 ### Añadido
 - **Seis escenas**, una por nodo: el inicio, Moss Nexus (más grande y con el acento de n8n), Moss, Moss Taste, el portafolio y el cierre, unidas por una **línea conectora** que se llena con el scroll.
-- **El swarm**: cinco cursores con nombre de nodo de n8n (Webhook, AI Agent, Code, HTTP Request y Set; tres en celular) construyen cada escena cuando entra en pantalla, con cajas de medidas, tecleo y fundido. Entre escenas esperan quietos a un lado; al terminar se agrupan y se desvanecen.
+- **El swarm**: doce cursores con nombre de nodo real de n8n (Webhook, AI Agent, Code, HTTP Request, Set, IF, Merge, Switch, Schedule Trigger, Google Sheets, Gmail y Wait; cinco en celular) construyen cada escena cuando entra en pantalla, en unas diez piezas, con cajas de medidas y tiradores, tecleo y fundido. Entre escenas esperan quietos a un lado; al terminar se agrupan y se desvanecen.
+- **Cada proyecto con su color**, tomado del tema oscuro de su propio sitio, en el halo, el nodo de la línea, el icono y el botón; la línea conectora cambia de color en cada tramo.
+- **Tarjetas con forma de nodo de n8n**: cabecera con icono, petición y «✓ Ejecutado · 1 item», y la vista previa en un marco de navegador.
+- Más profundidad: tres niveles de superficie, sombras de dos capas y la cuadrícula de puntos del lienzo de n8n de fondo.
 - **HUD** abajo, en lenguaje de n8n: «Ejecutando · Moss Nexus (2 de 6)» y, al final, «Flujo completado · 6/6 nodos», con «Mostrar todo» y «Repetir».
 - **Atajos y memoria**: Esc construye todo lo que falta, y al recargar en la misma pestaña lo ya construido aparece completo.
 - Cierre con «Flujo completado ✓», el correo como texto seleccionable con un botón para copiarlo, y GitHub y LinkedIn.

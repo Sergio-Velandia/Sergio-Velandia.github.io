@@ -15,9 +15,9 @@ reparte hacia mis cuatro proyectos. No tiene backend, ni cuentas, ni formulario.
 ## Cómo está hecho
 
 La portada es una página larga que se construye mientras bajas, y se lee como un flujo de n8n: cada
-parte es un nodo y una línea conectora los une. Unos cursores con nombre de nodo de n8n (Webhook,
-AI Agent, Code, HTTP Request y Set) construyen cada escena delante del visitante: el inicio, Moss
-Nexus, Moss, Moss Taste, el portafolio y el cierre.
+parte es un nodo y una línea conectora los une. Doce cursores con nombre de nodo de n8n (cinco en
+celular) construyen cada escena delante del visitante: el inicio, Moss Nexus, Moss, Moss Taste, el
+portafolio y el cierre. Cada proyecto lleva su propio color, tomado del tema oscuro de su sitio.
 
 HTML, CSS y JavaScript planos, sin build, sin framework y sin librerías. GitHub Pages publica la rama
 tal cual: un paso de compilación obligaría a cambiar el origen de Pages a mano y pondría en riesgo la
@@ -76,7 +76,7 @@ ocultan las piezas que el swarm va a construir.
   instante. Las que quedaron atrás sin construir (por un salto, la tecla Fin o un ancla) aparecen
   completas al instante.
 - **Duración.** El inicio tarda hasta 2,5 s y cada escena hasta 1,5 s; un texto largo se teclea en
-  unos 600 ms.
+  unos 600 ms. Cada escena se arma en unas diez piezas; los agentes sin pieza propia recorren la obra.
 - **La línea conectora sí sigue el scroll**, con `animation-timeline: view()`, y se llena cuando la
   misma línea del 65 % pasa por cada nodo. Sin soporte, la mueve un `requestAnimationFrame` que solo
   se pide tras un scroll.
@@ -98,17 +98,22 @@ Las tarjetas no llevan versiones ni cifras: se desactualizan y no se mantienen a
 
 ### Colores
 
-| Token | Valor | Uso | Contraste |
-|---|---|---|---|
-| `--fondo` / `--panel` | `#0b0d12` / `#13161e` | Fondo y tarjetas | — |
-| `--texto` | `#f0ede8` | Texto principal | 15,49:1 sobre `--panel` |
-| `--texto-2` | `#a3a6af` | Texto de apoyo | 7,43:1 sobre `--panel` |
-| `--n8n` | `#ea4b71` | Moss Nexus, botón principal, el agente Webhook | Texto `#0b0d12` encima: 5,32:1 |
-| `--oro` / `--oro-2` | `#c9a96e` / `#e6c78f` | Cajas de construcción, rol del inicio | — |
-| `--ok` | `#6fcf97` | Nodos ejecutados | — |
+Superficies en tres niveles (`--fondo` `#07080c`, `--superficie` `#12151d`, `--superficie-2`
+`#181c27`), con brillo superior y sombra de dos capas.
 
-Los cinco agentes usan `--n8n`, `--oro`, `--ok`, `--texto` y `--texto-2`. Fuentes autoalojadas: Syne
-800 para el nombre, DM Sans para el texto y JetBrains Mono para los agentes, las medidas y el HUD.
+| Token | Valor | De dónde sale | Botón (texto `#07080c` encima) | Como texto sobre la tarjeta |
+|---|---|---|---|---|
+| `--nexus` | `#f2647a` | Moss Nexus, `--c-nexus` | 6,56:1 | 5,98:1 |
+| `--moss` | `#7fa06b` | Moss, `--c-accent` del tema oscuro | 6,81:1 | 6,21:1 |
+| `--taste` | `#c9a0ea` | Moss Taste, `--c-accent` del tema oscuro | 9,25:1 | 8,43:1 |
+| `--portafolio` | `#c9a96e` | Portafolio, `--accent` | 8,94:1 | 8,15:1 |
+| `--ok` | `#6fcf97` | Hub: nodos ejecutados y cierre | 10,53:1 | 9,60:1 |
+| `--n8n` | `#ea4b71` | Hub: inicio y el agente Webhook | 5,47:1 | 4,99:1 |
+
+El texto principal (`#f0ede8`) da 15,63:1 sobre la tarjeta y el de apoyo (`#a3a6af`), 7,50:1. Todo
+el texto de las cabeceras, sobre su degradado de color, da 5:1 o más. Fuentes autoalojadas: Syne 800
+para el nombre y los títulos, DM Sans para el texto y JetBrains Mono para los agentes, las medidas y
+el HUD.
 
 ## Licencia
 
