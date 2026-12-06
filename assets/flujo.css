@@ -1,6 +1,7 @@
 /* Hub · sergio-velandia.dev · «un flujo de n8n que se construye con el scroll»
    Capa base: todo el contenido construido y la línea conectora llena. Es lo que se ve sin JavaScript
-   y con movimiento reducido. Lo que se oculta para construirlo solo se oculta con .js (ver más abajo). */
+   y con movimiento reducido. Lo que se oculta para construirlo solo se oculta con .js (ver más abajo).
+   Cada escena tiene el color de su proyecto, tomado del tema oscuro de su propio sitio. */
 
 @font-face { font-family: "Syne"; src: url("/assets/fonts/syne-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 @font-face { font-family: "DM Sans"; src: url("/assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -10,20 +11,35 @@
 :root {
   color-scheme: dark;
 
-  --fondo: #0b0d12;
-  --panel: #13161e;
-  --panel-2: #181c26;
-  --linea: #2a2f3c;
-  --texto: #f0ede8;          /* 15,49:1 sobre --panel */
-  --texto-2: #a3a6af;        /* 7,43:1 sobre --panel */
+  /* Superficies: tres niveles de profundidad */
+  --fondo: #07080c;
+  --fondo-2: #0b0d13;
+  --superficie: #12151d;
+  --superficie-2: #181c27;
+  --superficie-3: #1f2431;
+  --linea: #232836;
+  --linea-fuerte: #2f3647;
+  --brillo: rgb(255 255 255 / 0.07);
+
+  /* Texto (contraste medido) */
+  --texto: #f0ede8;          /* 17,14:1 sobre --fondo · 15,63:1 sobre --superficie */
+  --texto-2: #a3a6af;        /* 8,23:1 sobre --fondo · 7,50:1 sobre --superficie · 6,99:1 sobre --superficie-2 */
+  --tinta: #07080c;          /* texto sobre los acentos: de 5,47:1 (n8n) a 10,53:1 (ok) */
+
+  /* Acentos. n8n, oro y ok son del hub; los demás, del tema oscuro de cada proyecto */
+  --n8n: #ea4b71;
   --oro: #c9a96e;
   --oro-2: #e6c78f;
   --ok: #6fcf97;
-  --n8n: #ea4b71;
-  --sobre-n8n: #0b0d12;      /* texto sobre el rosa: 5,32:1 (blanco daba 3,66:1) */
+  --nexus: #f2647a;          /* Moss Nexus: --c-nexus */
+  --moss: #7fa06b;           /* Moss: --c-accent en [data-theme=dark] */
+  --taste: #c9a0ea;          /* Moss Taste: --c-accent en [data-theme=dark] */
+  --portafolio: #c9a96e;     /* Portafolio: --accent */
 
-  --nodo-caja: #1a1e28;
-  --nodo-borde: #3a4152;
+  --sombra:
+    inset 0 1px 0 var(--brillo),
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 24px 48px -18px rgb(0 0 0 / 0.75);
 
   --sans: "DM Sans", system-ui, "Segoe UI", Roboto, sans-serif;
   --display: "Syne", "Arial Black", system-ui, sans-serif;
@@ -37,19 +53,40 @@
   --radio: 18px;
 }
 
+/* El color de cada escena */
+.escena { --acento: var(--oro); }
+.escena[data-color="n8n"] { --acento: var(--n8n); }
+.escena[data-color="nexus"] { --acento: var(--nexus); }
+.escena[data-color="moss"] { --acento: var(--moss); }
+.escena[data-color="taste"] { --acento: var(--taste); }
+.escena[data-color="portafolio"] { --acento: var(--portafolio); }
+.escena[data-color="ok"] { --acento: var(--ok); }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(1100px 620px at 15% 0%, rgb(201 169 110 / 0.07), transparent 60%),
-    var(--fondo);
-  background-color: var(--fondo);
+  background: var(--fondo);
   color: var(--texto);
   font: 400 1rem/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Fondo: la cuadrícula de puntos del lienzo de n8n, con dos luces suaves. Fija y sin animación. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 560px at 8% -8%, rgb(234 75 113 / 0.12), transparent 62%),
+    radial-gradient(760px 620px at 105% 35%, rgb(201 169 110 / 0.07), transparent 60%),
+    radial-gradient(circle at center, rgb(255 255 255 / 0.075) 1px, transparent 1.35px) 0 0 / 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 100%);
 }
 
 h1, h2, p, figure, ul { margin: 0; }
@@ -59,7 +96,7 @@ a { color: var(--oro-2); }
 :focus-visible { outline: 3px solid var(--oro-2); outline-offset: 3px; }
 
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.saltar { position: absolute; left: -999px; top: 1rem; z-index: 30; padding: 0.6rem 1rem; border-radius: 10px; background: var(--oro-2); color: var(--fondo); font-weight: 600; }
+.saltar { position: absolute; left: -999px; top: 1rem; z-index: 30; padding: 0.6rem 1rem; border-radius: 10px; background: var(--oro-2); color: var(--tinta); font-weight: 600; }
 .saltar:focus { left: 1rem; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -67,9 +104,10 @@ a { color: var(--oro-2); }
 
 .flujo {
   position: relative;
-  max-width: 64rem;
+  max-width: 66rem;
   margin: 0 auto;
   padding: 0 var(--borde) var(--aire) calc(var(--borde) + var(--canal));
+  overflow-x: clip;   /* el halo de cada escena no debe crear scroll horizontal */
 }
 
 .conector {
@@ -78,18 +116,32 @@ a { color: var(--oro-2); }
   bottom: calc(var(--aire) + 1rem);
   left: calc(var(--borde) + var(--canal) / 2 - 1px);
   width: 2px;
-  background: var(--linea);
+  background: var(--linea-fuerte);
   border-radius: 2px;
   overflow: clip;
 }
+/* Cada tramo de la línea lleva el color del proyecto al que llega. */
 .conector__relleno {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--n8n), var(--oro) 55%, var(--ok));
+  background: linear-gradient(180deg, var(--n8n) 0%, var(--nexus) 28%, var(--moss) 44%, var(--taste) 59%, var(--portafolio) 74%, var(--ok) 90%);
   transform-origin: 50% 0;
 }
 
 .escena { position: relative; padding-top: var(--aire); }
+
+/* Halo del color del proyecto detrás de cada escena. Solo decoración, sin animación. */
+.escena::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--aire) - 4rem);
+  right: -6%;
+  left: 10%;
+  height: min(36rem, 100%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acento) 13%, transparent), transparent);
+  pointer-events: none;
+}
 
 /* Cada escena es un nodo sobre la línea. Sin JavaScript, todos se ven ejecutados. */
 .nodo-flujo {
@@ -101,11 +153,12 @@ a { color: var(--oro-2); }
   place-items: center;
   width: var(--nodo);
   height: var(--nodo);
-  border: 2px solid var(--ok);
+  border: 2px solid var(--acento);
   border-radius: 12px;
-  background: #16201a;
+  background: color-mix(in srgb, var(--acento) 16%, var(--superficie));
+  box-shadow: 0 0 0 5px var(--fondo), 0 0 22px color-mix(in srgb, var(--acento) 35%, transparent);
   color: var(--texto);
-  font: 700 0.8rem var(--mono);
+  font: 700 0.72rem var(--mono);
   transition: border-color 300ms linear, background-color 300ms linear;
 }
 .nodo-flujo svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -117,10 +170,22 @@ a { color: var(--oro-2); }
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2 7 10.6l4.6-5' fill='none' stroke='%230b0d12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2 7 10.6l4.6-5' fill='none' stroke='%2307080c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  box-shadow: 0 0 0 2px var(--fondo);
   transition: opacity 250ms linear;
 }
-.escena--estrella .nodo-flujo { border-color: var(--n8n); }
+
+/* Empalme: del nodo de la línea a la entrada de la tarjeta, como la conexión de n8n. */
+.escena--tarjeta::after,
+.escena--cierre::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--aire) + var(--nodo) / 2 - 1px);
+  left: calc(var(--canal) / -2 + var(--nodo) / 2);
+  width: calc(var(--canal) / 2 - var(--nodo) / 2);
+  height: 2px;
+  background: color-mix(in srgb, var(--acento) 70%, transparent);
+}
 
 /* ---------- Escena 0 · Inicio ---------- */
 
@@ -134,54 +199,125 @@ a { color: var(--oro-2); }
   padding-bottom: 4.5rem;
 }
 .escena--inicio .nodo-flujo { top: var(--inicio); }
-h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.035em; }
+.escena--inicio::before { top: 0; left: -10%; right: 20%; }
+
+.nodo-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  margin-top: 0.55rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: rgb(18 21 29 / 0.8);
+  color: var(--texto-2);
+  font: 400 0.78rem var(--mono);
+}
+.nodo-tipo__punto { width: 7px; height: 7px; border-radius: 50%; background: var(--n8n); box-shadow: 0 0 10px var(--n8n); }
+
+h1 { margin-top: 0.4rem; font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.035em; }
 .rol { color: var(--oro-2); font: 500 clamp(1rem, 1.6vw, 1.2rem)/1.4 var(--sans); }
 .frase { max-width: 32ch; font: 500 clamp(1.3rem, 2.6vw, 2rem)/1.3 var(--sans); letter-spacing: -0.01em; text-wrap: balance; }
-.ciudad { color: var(--texto-2); font: 400 0.9rem var(--mono); }
+.ciudad { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--texto-2); font: 400 0.9rem var(--mono); }
+.ciudad::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
 .pista { margin-top: auto; padding-top: 2rem; }
 .pista a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-2); font: 400 0.9rem var(--mono); text-underline-offset: 0.25em; }
 .pista a:hover { color: var(--texto); }
 
-/* ---------- Escenas 1–4 · Tarjetas ---------- */
+/* ---------- Escenas 1–5 · Tarjetas con forma de nodo de n8n ---------- */
 
 .tarjeta {
+  position: relative;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, var(--superficie-2), var(--superficie) 42%);
+  box-shadow: var(--sombra);
+}
+
+.tarjeta__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: var(--nodo);
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--linea);
+  border-radius: var(--radio) var(--radio) 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acento) 16%, transparent), transparent 70%);
+}
+.tarjeta__icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--acento) 14%, var(--superficie));
+  color: color-mix(in srgb, var(--acento) 62%, #fff);   /* más claro que el acento: ≥ 6:1 en todos */
+  font: 700 0.66rem var(--mono);
+}
+.tarjeta__icono svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tarjeta__tipo { min-width: 0; overflow: hidden; color: var(--texto-2); font: 400 0.78rem var(--mono); white-space: nowrap; text-overflow: ellipsis; }
+.estado {
+  flex: none;
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid rgb(111 207 151 / 0.35);
+  border-radius: 999px;
+  background: rgb(111 207 151 / 0.1);
+  color: var(--ok);
+  font: 400 0.72rem var(--mono);
+  white-space: nowrap;
+}
+
+.tarjeta__cuerpo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "texto" "vista" "boton";
-  gap: 1.1rem;
-  padding: 1.25rem;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-  background: var(--panel);
+  gap: 1.15rem;
+  padding: 1.35rem;
 }
-.tarjeta__texto { grid-area: texto; display: flex; flex-direction: column; gap: 0.7rem; }
-.tarjeta__vista { grid-area: vista; overflow: hidden; border: 1px solid var(--linea); border-radius: 12px; background: #0f1218; }
-.tarjeta__vista img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; }
+.tarjeta__texto { grid-area: texto; display: flex; flex-direction: column; gap: 0.75rem; }
+.tarjeta h2 { font: 800 clamp(1.55rem, 2.7vw, 2.15rem)/1.08 var(--display); letter-spacing: -0.025em; }
+.tarjeta__texto p { color: var(--texto-2); font-size: 1.02rem; }
 .tarjeta__boton { grid-area: boton; justify-self: start; }
-.tarjeta h2 { font: 700 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--sans); letter-spacing: -0.015em; }
-.tarjeta p { color: var(--texto-2); }
 
-.insignia { align-self: flex-start; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--n8n); color: var(--sobre-n8n) !important; font: 700 0.72rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.navegador {
+  grid-area: vista;
+  overflow: hidden;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 12px;
+  background: var(--fondo-2);
+  box-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.8);
+}
+.navegador__barra { display: flex; align-items: center; gap: 6px; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--linea); background: var(--superficie-3); }
+.navegador__barra i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3b4253; }
+.navegador__barra span { min-width: 0; margin-left: 0.5rem; overflow: hidden; color: var(--texto-2); font: 400 0.72rem var(--mono); white-space: nowrap; text-overflow: ellipsis; }
+.navegador img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; }
 
-/* Moss Nexus: mi fuerte, más grande y con el acento de n8n. */
-.escena--estrella .tarjeta { padding: 1.5rem; border-color: rgb(234 75 113 / 0.55); background: linear-gradient(180deg, rgb(234 75 113 / 0.07), transparent 45%), var(--panel); }
-.escena--estrella .tarjeta h2 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); }
-.escena--estrella .tarjeta p:not(.insignia) { font-size: 1.08rem; color: var(--texto); }
+.insignia { align-self: flex-start; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--acento); color: var(--tinta) !important; font: 700 0.72rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Moss Nexus: mi fuerte, más grande y con más luz. */
+.escena--estrella .tarjeta { border-color: color-mix(in srgb, var(--acento) 45%, var(--linea-fuerte)); box-shadow: var(--sombra), 0 0 0 1px color-mix(in srgb, var(--acento) 14%, transparent), 0 30px 80px -30px color-mix(in srgb, var(--acento) 40%, transparent); }
+.escena--estrella .tarjeta h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.escena--estrella .tarjeta__texto p:not(.insignia) { color: var(--texto); font-size: 1.1rem; }
+.escena--estrella .tarjeta__cuerpo { padding: 1.6rem; }
 
 @media (min-width: 60rem) {
-  .tarjeta { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "texto vista" "boton vista"; align-items: start; gap: 1.25rem 2rem; padding: 1.75rem; }
+  .tarjeta__cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "texto vista" "boton vista"; align-items: start; gap: 1.25rem 2rem; padding: 1.75rem; }
   .tarjeta__boton { align-self: end; }
-  .escena--estrella .tarjeta { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); padding: 2.25rem; }
+  .escena--estrella .tarjeta__cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); padding: 2.25rem; }
 }
 
 /* ---------- Escena 5 · Cierre ---------- */
 
-.escena--cierre { display: flex; flex-direction: column; gap: 1rem; }
+.tarjeta__cuerpo--cierre { display: flex; flex-direction: column; gap: 1rem; }
 .completado { color: var(--ok); font: 500 0.95rem var(--mono); }
-.escena--cierre h2 { font: 700 clamp(1.6rem, 3.2vw, 2.5rem)/1.15 var(--sans); letter-spacing: -0.015em; max-width: 24ch; text-wrap: balance; }
-.escena--cierre > p:not(.completado):not(.aviso-copia) { max-width: 52ch; color: var(--texto-2); }
+.tarjeta--cierre h2 { max-width: 22ch; font-size: clamp(1.7rem, 3.4vw, 2.6rem); text-wrap: balance; }
+.tarjeta__cuerpo--cierre > p:not(.completado):not(.aviso-copia) { max-width: 52ch; color: var(--texto-2); font-size: 1.02rem; }
 .correo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 0.5rem; }
-.correo__texto { padding: 0.5rem 0.8rem; border: 1px solid var(--linea); border-radius: 10px; background: var(--panel); font: 400 clamp(0.95rem, 2.4vw, 1.15rem) var(--mono); user-select: all; overflow-wrap: anywhere; }
+.correo__texto { padding: 0.55rem 0.85rem; border: 1px solid var(--linea-fuerte); border-radius: 10px; background: var(--fondo-2); font: 400 clamp(0.95rem, 2.4vw, 1.15rem) var(--mono); user-select: all; overflow-wrap: anywhere; }
 .aviso-copia { color: var(--ok); font: 400 0.9rem var(--mono); }
 .aviso-copia:empty { display: none; }
 .redes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
@@ -190,14 +326,16 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 
 .boton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; padding: 0.55rem 1.05rem; border: 1px solid var(--linea); border-radius: 10px;
-  background: var(--panel-2); color: var(--texto); font: 500 0.95rem var(--sans); text-decoration: none;
+  min-height: 44px; padding: 0.55rem 1.1rem; border: 1px solid var(--linea-fuerte); border-radius: 10px;
+  background: var(--superficie-3); box-shadow: inset 0 1px 0 var(--brillo);
+  color: var(--texto); font: 500 0.95rem var(--sans); text-decoration: none;
   cursor: pointer; touch-action: manipulation;
   transition: border-color 160ms linear, background-color 160ms linear;
 }
-.boton:hover { border-color: var(--oro); }
-.boton--primario { background: var(--n8n); border-color: var(--n8n); color: var(--sobre-n8n); font-weight: 700; }
-.boton--primario:hover { background: #f06a8a; border-color: #f06a8a; }
+.boton:hover { border-color: color-mix(in srgb, var(--acento, var(--oro)) 70%, transparent); }
+/* Botón con el color del proyecto: texto oscuro encima (de 5,47:1 a 10,53:1, ver --tinta) */
+.boton--acento { border-color: var(--acento); background: var(--acento); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 22px -10px var(--acento); color: var(--tinta); font-weight: 700; }
+.boton--acento:hover { background: color-mix(in srgb, var(--acento) 86%, #fff); }
 .boton[hidden] { display: none; }
 
 .pie { padding: 1rem var(--borde) calc(6rem + env(safe-area-inset-bottom)); color: var(--texto-2); font: 400 0.85rem var(--mono); text-align: center; }
@@ -208,9 +346,10 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 @media (prefers-reduced-motion: no-preference) {
   .js [data-build] { transition: opacity 250ms linear; }
   .js [data-build]:not(.hecho) { opacity: 0; }
-  .js .escena:not(.hecha) .nodo-flujo { border-color: var(--nodo-borde); background: var(--nodo-caja); color: var(--texto-2); }
+  .js .escena:not(.hecha) .nodo-flujo { border-color: var(--linea-fuerte); background: var(--superficie-2); box-shadow: 0 0 0 5px var(--fondo); color: var(--texto-2); }
   .js .escena:not(.hecha) .nodo-flujo::after { opacity: 0; }
-  .js .escena.construyendo .nodo-flujo { border-color: var(--oro); }
+  .js .escena.construyendo .nodo-flujo { border-color: var(--acento); }
+  .js .escena:not(.hecha)::after { opacity: 0.35; }
 }
 
 /* Línea conectora: su llenado sigue al scroll (sí se arrastra, al revés que las escenas).
@@ -239,30 +378,43 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
 .tecleo .cursor { position: relative; }
 .tecleo .cursor::after { content: ""; position: absolute; top: 0.12em; right: -0.08em; width: 2px; height: 0.95em; background: var(--oro-2); }
 
-/* El overlay cubre el documento, no la ventana: hay scroll. */
+/* El overlay cubre el documento, no la ventana: hay scroll. Las cajas llevan el color de su escena. */
 .overlay { position: absolute; top: 0; left: 0; z-index: 20; width: 100%; overflow: hidden; pointer-events: none; }
-.caja-obra { position: absolute; border: 1.5px solid var(--oro); border-radius: 4px; background: rgb(201 169 110 / 0.06); transform: scale(0); transform-origin: 0 0; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.caja-obra {
+  position: absolute;
+  border: 1.5px solid var(--acento, var(--oro));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--acento, var(--oro)) 8%, transparent);
+  transform: scale(0);
+  transform-origin: 0 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 .caja-obra.abierta { transform: scale(1); }
-.medida { position: absolute; padding: 1px 5px; border-radius: 3px; background: var(--oro); color: var(--fondo); font: 600 10px/1.4 var(--mono); white-space: nowrap; opacity: 0; transition: opacity 150ms linear; }
+/* Tiradores de selección en dos esquinas, como en un editor de diseño */
+.caja-obra::before,
+.caja-obra::after { content: ""; position: absolute; width: 7px; height: 7px; border: 1.5px solid var(--acento, var(--oro)); background: var(--fondo); }
+.caja-obra::before { top: -4px; left: -4px; }
+.caja-obra::after { right: -4px; bottom: -4px; }
+.medida { position: absolute; padding: 1px 5px; border-radius: 3px; background: var(--acento, var(--oro)); color: var(--tinta); font: 600 10px/1.4 var(--mono); white-space: nowrap; opacity: 0; transition: opacity 150ms linear; }
 .medida.visible { opacity: 1; }
 .agente { position: absolute; top: 0; left: 0; transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms linear; }
-.agente svg { display: block; }
-.agente__nombre { position: absolute; top: 14px; left: 12px; padding: 2px 6px; border-radius: 4px; color: var(--fondo); font: 600 10px/1.4 var(--mono); white-space: nowrap; transition: opacity 200ms linear; }
+.agente svg { display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6)); }
+.agente__nombre { position: absolute; top: 14px; left: 12px; padding: 2px 6px; border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.45); color: var(--tinta); font: 600 10px/1.4 var(--mono); white-space: nowrap; transition: opacity 200ms linear; }
 .agente.fuera { opacity: 0; }
 
 /* HUD: una píldora fija abajo, en lenguaje de n8n. No roba el foco. */
 .hud {
   position: fixed; right: 0; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 0; z-index: 25;
   display: flex; align-items: center; gap: 0.6rem; width: min(27rem, calc(100% - 2rem)); margin: 0 auto;  /* ancho fijo: al cambiar el texto no se recentra */
-  padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 1px solid var(--linea); border-radius: 999px;
-  background: rgb(19 22 30 / 0.95); box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 1px solid var(--linea-fuerte); border-radius: 999px;
+  background: rgb(24 28 39 / 0.96); box-shadow: inset 0 1px 0 var(--brillo), 0 12px 32px rgb(0 0 0 / 0.55);
   color: var(--texto-2); font: 400 0.8rem var(--mono);
 }
 .hud[hidden] { display: none; }
-.hud__punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); }
-.hud.completo .hud__punto { background: var(--ok); }
+.hud__punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hud-acento, var(--oro)); box-shadow: 0 0 10px var(--hud-acento, var(--oro)); }
+.hud.completo .hud__punto { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
 .hud__texto { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hud button { flex: none; min-height: 36px; padding: 0.3rem 0.85rem; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel-2); color: var(--texto); font: 500 0.8rem var(--sans); cursor: pointer; touch-action: manipulation; }
+.hud button { flex: none; min-height: 36px; padding: 0.3rem 0.85rem; border: 1px solid var(--linea-fuerte); border-radius: 999px; background: var(--superficie-3); color: var(--texto); font: 500 0.8rem var(--sans); cursor: pointer; touch-action: manipulation; }
 .hud button:hover { border-color: var(--oro); }
 .hud button[hidden] { display: none; }
 
@@ -273,15 +425,18 @@ h1 { font: 800 clamp(2.6rem, 8vw, 6rem)/0.98 var(--display); letter-spacing: -0.
   .agente.quieto .agente__nombre { opacity: 0; }  /* quietos en el borde: sin etiqueta para no tapar texto */
   .hud { gap: 0.45rem; padding-left: 0.7rem; font-size: 0.7rem; }
   .hud button { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
-  .nodo-flujo { border-radius: 10px; font-size: 0.7rem; }
+  .nodo-flujo { border-radius: 10px; font-size: 0.62rem; }
   .nodo-flujo svg { width: 1.05rem; height: 1.05rem; }
-  .tarjeta, .escena--estrella .tarjeta { padding: 1rem; }
+  .tarjeta__cabeza { gap: 0.5rem; padding: 0.5rem 0.75rem; }
+  .tarjeta__icono { width: 1.6rem; height: 1.6rem; }
+  .tarjeta__tipo { display: none; }   /* sin sitio: quedan el icono y el estado */
+  .tarjeta__cuerpo, .escena--estrella .tarjeta__cuerpo { padding: 1rem; }
 }
 
 /* ---------- Accesibilidad del sistema ---------- */
 
 @media (forced-colors: active) {
-  .nodo-flujo { border-color: CanvasText; }
+  .nodo-flujo, .tarjeta, .navegador { border-color: CanvasText; }
   .escribiendo { color: CanvasText !important; }
   .tecleo { display: none; }
 }
