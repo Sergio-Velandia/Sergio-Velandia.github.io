@@ -1,5 +1,4 @@
 /* Hub · el swarm: cursores con nombre de nodo de n8n construyen cada escena cuando entra en pantalla.
-   Fuente del efecto original: [[COMPLETAR]]
 
    Mejora progresiva: el HTML trae todo construido. Este archivo solo actúa si el <head> puso la clase
    .js; con ella, el CSS oculta las piezas [data-build] hasta que un agente las construye.
